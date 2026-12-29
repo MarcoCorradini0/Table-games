@@ -6,6 +6,7 @@
   import NewMatch from './screens/NewMatch.svelte'
   import PlayerStats from './screens/PlayerStats.svelte'
   import Receive from './screens/Receive.svelte'
+  import Solitaire from './screens/Solitaire.svelte'
   import Stats from './screens/Stats.svelte'
 
   const matchId = $derived(app.route.match(/^\/partita\/(\w+)$/)?.[1])
@@ -40,6 +41,8 @@
   <NewMatch />
 {:else if received}
   <Receive code={received} />
+{:else if app.route === '/solitario'}
+  <Solitaire />
 {:else if app.route === '/scambio'}
   <Exchange />
 {:else if playerKey}

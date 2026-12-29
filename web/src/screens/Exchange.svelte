@@ -22,9 +22,9 @@
 
 <main>
   <section>
-    <h2>Tutte le tue partite in un link</h2>
+    <h2>Le partite di Scala 40 in un link</h2>
     {#if count}
-      <p>Le partite stanno solo su questo telefono. Ogni tanto condividi il link e tienilo in una chat: se cambi telefono lo apri lì e ritrovi tutto. Va bene anche per chi si è perso qualche serata.</p>
+      <p>Le partite stanno solo su questo telefono. Ogni tanto condividi il link e tienilo in una chat: se cambi telefono lo apri lì e le ritrovi tutte. Va bene anche per chi si è perso qualche serata.</p>
       <ShareLink primary matches={app.saved.matches} label="Condividi {plural(count, 'partita', 'partite')}" />
     {:else}
       <p>Quando avrai giocato, da qui potrai condividere tutte le tue partite con WhatsApp o un'altra app.</p>

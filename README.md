@@ -2,7 +2,7 @@
 
 Il segnapunti di famiglia per Scala 40. Si gioca con le carte vere: qui si segnano solo punti,
 uscite, rientri e vittorie. Funziona sul telefono anche senza rete e si installa dalla pagina
-("Aggiungi a schermata Home").
+("Aggiungi a schermata Home"). C'è anche un solitario (Klondike) da giocare da soli.
 
 ## Regole di casa
 
@@ -44,6 +44,9 @@ Serve una volta sola: Settings → Pages → Source: **GitHub Actions**.
   riconosce dal nome (maiuscole e accenti non contano).
 - `web/src/game/share.ts`: le partite dentro un link, una o tutte insieme (circa 140 caratteri l'una).
   Quello che arriva da fuori viene controllato e rigiocato con le regole prima di tenerlo.
+- `web/src/game/klondike.ts`: il solitario. Anche qui si salvano solo il mazzo e le mosse.
+- `web/src/game/solver.ts`: gioca il solitario da solo. Serve a distribuire solo partite che si possono
+  vincere e a dare aiuti che portano alla vittoria. Se non trova una strada non è detto che non ci sia.
 - `web/src/screens/`: inizio, nuova partita, partita, statistiche, invia e ricevi, partite ricevute.
 - `web/src/ui/`: carte, tastierino, finestre, vittoria.
 - `web/src/storage.ts`: salvataggio sul telefono (`localStorage`).
@@ -56,5 +59,7 @@ dopo il `#`: il browser non le manda a nessun server.
 - [x] Partita completa sul telefono
 - [x] Statistiche: vittorie, medie, primati, testa a testa
 - [x] Inviare una partita, o tutte, con un link
+- [x] Solitario
+- [ ] Poker contro il computer
 - [ ] Più avanti: server condiviso (Render o il portatile di casa) che si riempie da solo da una
       copia, app Android (APK o Play Store), altri giochi

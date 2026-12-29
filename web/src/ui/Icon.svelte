@@ -1,14 +1,26 @@
-<script lang="ts">
+<script lang="ts" module>
   /** Le icone dei comandi, nel colore del testo accanto. */
-  let { name }: { name: 'share' | 'install' } = $props()
+  const PATHS = {
+    share: 'M8.2 10.7l7.6-4.4M8.2 13.3l7.6 4.4',
+    install: 'M12 3.5v11.5M7 10.5l5 5 5-5M4.5 20.5h15',
+    cards: 'M10.2 3.6l8.9 2.4a1.4 1.4 0 0 1 1 1.7l-2.6 9.7a1.4 1.4 0 0 1-1.7 1l-.8-.2M4.4 6.5h8.2A1.4 1.4 0 0 1 14 7.9v11.2a1.4 1.4 0 0 1-1.4 1.4H4.4A1.4 1.4 0 0 1 3 19.1V7.9a1.4 1.4 0 0 1 1.4-1.4z',
+    undo: 'M8.5 4.5L4 9l4.5 4.5M4.5 9H14a5.5 5.5 0 0 1 0 11H8',
+    hint: 'M9.5 20.5h5M8.5 16.5c0-2-2.5-3.3-2.5-6.7a6 6 0 0 1 12 0c0 3.4-2.5 4.7-2.5 6.7z',
+    add: 'M12 4.5v15M4.5 12h15',
+    turn: 'M19.5 12a7.5 7.5 0 1 1-2.4-5.5M19.5 3v4.5H15',
+    finish: 'M4 13l5 5L20 6.5',
+  }
+  export type IconName = keyof typeof PATHS
+</script>
+
+<script lang="ts">
+  let { name }: { name: IconName } = $props()
 </script>
 
 <svg viewBox="0 0 24 24" aria-hidden="true">
+  <path d={PATHS[name]} />
   {#if name === 'share'}
-    <path d="M8.2 10.7l7.6-4.4M8.2 13.3l7.6 4.4" />
     <g fill="currentColor"><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /></g>
-  {:else}
-    <path d="M12 3.5v11.5M7 10.5l5 5 5-5M4.5 20.5h15" />
   {/if}
 </svg>
 

@@ -86,10 +86,13 @@
     {#if inIPhoneBrowser}
       <p>Per averla come app: tocca Condividi, poi Aggiungi alla schermata Home.</p>
     {/if}
-    <button onclick={() => go('/scambio')}><Icon name="share" />Condividi e ricevi</button>
-    {#if app.installPrompt}
-      <button onclick={() => app.install()}><Icon name="install" />Installa l'app</button>
-    {/if}
+    <div class="barra">
+      <button onclick={() => go('/solitario')}><Icon name="cards" />Solitario</button>
+      <button onclick={() => go('/scambio')}><Icon name="share" />Condividi</button>
+      {#if app.installPrompt}
+        <button onclick={() => app.install()}><Icon name="install" />Installa l'app</button>
+      {/if}
+    </div>
   </footer>
 </main>
 
@@ -145,16 +148,8 @@
   small { margin-top: 0.15rem; font: 500 1rem/1.3 var(--testo); }
   .riprendi { padding-block: 0.6rem; }
 
-  footer {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    margin: auto calc(var(--bordo) * -1) 0;
-    padding: 0.25rem var(--bordo);
-    border-top: 1px solid rgb(246 240 220 / 0.18);
-  }
-  footer button { flex: 1 0 auto; display: flex; align-items: center; justify-content: center; gap: 0.55rem; min-height: 3.5rem; font-weight: 700; }
-  footer p { width: 100%; padding-top: 0.6rem; font-size: 1rem; }
+  footer { margin-top: auto; }
+  footer p { padding-block: 0.6rem; font-size: 1rem; }
 
   /* Telefono di traverso o finestra bassissima: qui non ci sta tutto, e allora si scorre. */
   @media (max-height: 29rem) {

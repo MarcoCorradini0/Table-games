@@ -99,6 +99,27 @@ button:disabled { cursor: default; }
   text-underline-offset: 0.25em;
 }
 
+/* I comandi in fondo allo schermo: icona sopra, nome sotto. */
+.barra {
+  display: flex;
+  margin-inline: calc(var(--bordo) * -1);
+  padding: 0.25rem 0.5rem;
+  border-top: 1px solid rgb(246 240 220 / 0.18);
+}
+.barra button {
+  flex: 1 1 0;
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.15rem;
+  min-height: 3.75rem;
+  border-radius: 0.75rem;
+  font: 700 1rem/1.2 var(--testo);
+  transition: background 0.1s;
+}
+.barra button:active:not(:disabled) { background: rgb(246 240 220 / 0.1); }
+.barra button:disabled { opacity: 0.4; }
+
 .errore { color: var(--rosso); font-weight: 500; }
 
 @media (prefers-reduced-motion: reduce) {

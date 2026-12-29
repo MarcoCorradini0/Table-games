@@ -1,3 +1,4 @@
+import { isWon, noGames, replay, type Draw, type Game, type Tally } from './game/klondike'
 import { currentState } from './game/scala40'
 import type { Match } from './game/types'
 
@@ -47,6 +48,40 @@ export function load(): Saved {
 export function save(data: Saved): boolean {
   try {
     localStorage.setItem(KEY, JSON.stringify(data))
+    return true
+  } catch {
+    return false
+  }
+}
+
+/** Il solitario sta per conto suo: non c'entra con le partite di famiglia e non finisce nei link. */
+const SOLITAIRE_KEY = 'scaletta-solitario'
+
+export interface SavedSolitaire {
+  version: 1
+  /** Quante carte si pescano nella prossima partita. */
+  draw: Draw
+  game: Game | null
+  tallies: Record<Draw, Tally>
+}
+
+export function loadSolitaire(): SavedSolitaire {
+  const fresh: SavedSolitaire = { version: 1, draw: 1, game: null, tallies: { 1: noGames, 3: noGames } }
+  try {
+    const data = JSON.parse(localStorage.getItem(SOLITAIRE_KEY) ?? 'null') as SavedSolitaire | null
+    if (data?.version !== 1) return fresh
+    const saved = { ...fresh, ...data }
+    // Una partita finita o illeggibile non si riprende: i numeri pero' restano.
+    try { if (saved.game && isWon(replay(saved.game))) saved.game = null } catch { saved.game = null }
+    return saved
+  } catch {
+    return fresh
+  }
+}
+
+export function saveSolitaire(data: SavedSolitaire): boolean {
+  try {
+    localStorage.setItem(SOLITAIRE_KEY, JSON.stringify(data))
     return true
   } catch {
     return false

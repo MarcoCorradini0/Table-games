@@ -1,5 +1,9 @@
 node_modules/
 dist/
-.idea/workspace.xml
 *.local
 *.local.txt
+
+# Dell'editor (JetBrains): restano su questo PC
+.idea/
+qodana.yaml
+.github/workflows/qodana_code_quality.yml

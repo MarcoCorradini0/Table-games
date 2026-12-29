@@ -18,7 +18,7 @@
     container-type: inline-size;
     transform-style: preserve-3d;
     transform: perspective(600px) rotateY(0deg);
-    transition: transform 0.7s var(--gira) var(--attesa, 0s);
+    transition: transform var(--giro, 0.7s) var(--gira) var(--attesa, 0s);
   }
   .girata { transform: perspective(600px) rotateY(180deg); }
 
