@@ -24,7 +24,8 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-html { background: var(--panno); -webkit-text-size-adjust: 100%; }
+/* overscroll-behavior vale per la pagina solo se sta su html: niente rimbalzo ne' ricarica tirando giu'. */
+html { background: var(--panno); -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
 
 body {
   margin: 0;
@@ -32,7 +33,6 @@ body {
   font: 400 1.125rem/1.4 var(--testo);
   font-variant-numeric: lining-nums tabular-nums;
   -webkit-tap-highlight-color: transparent;
-  overscroll-behavior-y: none;
 }
 
 /* Il tavolo: luce al centro, bordi in ombra. Fisso, cosi' non si ridisegna scorrendo. */

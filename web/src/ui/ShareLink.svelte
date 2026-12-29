@@ -3,6 +3,7 @@
   import { LONG_LINK, toCode } from '../game/share'
   import type { Match } from '../game/types'
   import { plural } from './format'
+  import Icon from './Icon.svelte'
 
   /** Apre il menu di condivisione del telefono (WhatsApp e le altre app) con una o piu' partite in un link. */
   interface Props { matches: readonly Match[]; label: string; primary?: boolean }
@@ -55,7 +56,7 @@
 
 <button class={primary ? 'principale' : 'secondario'} disabled={!link} onclick={share}>
   <span>
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 10.7l7.6-4.4M8.2 13.3l7.6 4.4" /><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /></svg>
+    <Icon name="share" />
     {label}
   </span>
 </button>
@@ -63,6 +64,5 @@
 
 <style>
   span { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; }
-  svg { width: 1.35rem; height: 1.35rem; flex: none; fill: currentColor; stroke: currentColor; stroke-width: 2; }
   p { margin-top: 0.4rem; text-align: center; font-size: 1rem; }
 </style>
