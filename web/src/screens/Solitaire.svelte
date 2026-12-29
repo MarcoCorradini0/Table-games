@@ -9,7 +9,7 @@
   } from '../game/klondike'
   import { solve, winnableDeal } from '../game/solver'
   import { loadSolitaire, saveSolitaire, type SavedSolitaire } from '../storage'
-  import { cascade } from '../ui/cascade'
+  import { cascade, loadCourts } from '../ui/cascade'
   import { clock, percent, plural } from '../ui/format'
   import Choice from '../ui/Choice.svelte'
   import Icon from '../ui/Icon.svelte'
@@ -198,7 +198,7 @@
 
   async function celebrate(): Promise<void> {
     busy = true
-    await wait(500)
+    await Promise.all([wait(500), loadCourts()])
     if (alive) celebrating = true
   }
   function showResult(): void {

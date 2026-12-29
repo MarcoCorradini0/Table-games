@@ -54,7 +54,9 @@ Serve una volta sola: Settings → Pages → Source: **GitHub Actions**.
 - `web/src/game/solver.ts`: gioca il solitario da solo. Serve a distribuire solo partite che si possono
   vincere e a dare aiuti che portano alla vittoria. Se non trova una strada non è detto che non ci sia.
 - `web/src/screens/`: inizio, nuova partita, partita, statistiche, invia e ricevi, partite ricevute.
-- `web/src/ui/`: carte, tastierino, finestre, vittoria.
+- `web/src/ui/`: carte, tastierino, finestre, vittoria. Le figure in `ui/figure/` sono disegni di
+  [Dmitry Fomin](https://commons.wikimedia.org/wiki/Category:SVG_English_pattern_playing_cards), di
+  pubblico dominio (CC0), ricolorati per Scaletta.
 - `web/src/storage.ts`: salvataggio sul telefono (`localStorage`).
 
 Svelte 5, TypeScript, Vite. I dati escono dal telefono solo quando invii un link. Le partite stanno

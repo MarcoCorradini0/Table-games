@@ -1,15 +1,17 @@
 <script lang="ts">
   import { app, go } from '../store.svelte'
   import { currentState } from '../game/scala40'
+  import type { CardId } from '../game/cards'
   import type { Match } from '../game/types'
-  import Card from '../ui/Card.svelte'
+  import FullCard from '../ui/FullCard.svelte'
   import Pip from '../ui/Pip.svelte'
   import Icon from '../ui/Icon.svelte'
   import { inIPhoneBrowser } from '../ui/device'
   import { plural } from '../ui/format'
-  import { SUITS, suitOf } from '../ui/suits'
+  import { suitOf } from '../ui/suits'
 
-  const cuori = SUITS[1]!
+  /** Dieci, fante, donna e re di cuori: valgono 40, la scala che apre il gioco. */
+  const RUN: CardId[] = [22, 23, 24, 25]
   const date = new Intl.DateTimeFormat('it-IT', { weekday: 'long', day: 'numeric', month: 'long' })
 
   const games = $derived(app.saved.matches.map((match) => ({ match, state: currentState(match) })))
@@ -25,15 +27,9 @@
 </script>
 
 <main class={{ conPartite: games.length > 0, inCorso: current }}>
-  <!-- 10, fante, donna e re valgono 40: la scala che apre il gioco. -->
   <div class="scala" aria-hidden="true">
-    {#each ['10', 'J', 'Q', 'K'] as value, i (value)}
-      <div class="posto" style:--i={i - 1.5}>
-        <Card>
-          <span class="indice">{value}<Pip suit={cuori} /></span>
-          <span class="grande"><Pip suit={cuori} /></span>
-        </Card>
-      </div>
+    {#each RUN as card, i (card)}
+      <div class="posto" style:--i={i - 1.5}><FullCard {card} winks={card === 25} /></div>
     {/each}
   </div>
 
@@ -108,8 +104,8 @@
     padding: calc(clamp(0.75rem, 3.5dvh, 2.5rem) + env(safe-area-inset-top)) var(--bordo) env(safe-area-inset-bottom);
     text-align: center;
   }
-  .conPartite { --c: clamp(3rem, 9.5dvh, 6.5rem); }
-  .inCorso { --c: clamp(2.5rem, 8dvh, 6rem); }
+  .conPartite { --c: clamp(3rem, 15.5dvh - 2.15rem, 7rem); }
+  .inCorso { --c: clamp(2.75rem, 10.5dvh, 6.5rem); }
   .inCorso .sotto { display: none; }
   main > * { flex: none; }
 
@@ -120,24 +116,11 @@
     top: calc(var(--c) / 6);
     width: var(--c);
     margin-left: calc(var(--c) / -2);
-    transform-origin: 50% 150%;
-    transform: rotate(calc(var(--i) * 13deg));
+    transform-origin: 50% 165%;
+    transform: rotate(calc(var(--i) * 15deg));
     animation: apri 0.9s var(--gira) backwards 0.15s;
   }
   @keyframes apri { from { transform: rotate(0deg) translateY(1.5rem); } }
-  .indice {
-    position: absolute;
-    top: 6cqw;
-    left: 7cqw;
-    display: grid;
-    justify-items: center;
-    gap: 1cqw;
-    font: 650 25cqw/0.9 var(--indice);
-    letter-spacing: -0.04em;
-    color: var(--rosso);
-  }
-  .indice :global(svg) { font-size: 17cqw; }
-  .grande { position: absolute; right: 9cqw; bottom: 9cqw; font-size: 46cqw; }
 
   h1 { font-size: clamp(2.5rem, 7.5dvh, 3.5rem); letter-spacing: -0.02em; }
   .sotto { margin-top: 0.25rem; color: var(--su-panno-tenue); font-size: 1.25rem; }

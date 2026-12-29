@@ -34,8 +34,9 @@ export default defineConfig({
       // La versione nuova si scarica da sola; main.ts la attiva solo quando non si sta segnando.
       registerType: 'prompt',
       injectRegister: false,
-      includeAssets: ['icon.svg', 'apple-touch-icon.png'],
-      workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
+      // Le icone le scarica il telefono quando installa l'app: tenerle anche qui la appesantirebbe e basta.
+      includeManifestIcons: false,
+      workbox: { globPatterns: ['**/*.{js,css,html,svg,webp,woff2}'] },
       manifest: {
         id: './',
         name: 'Scaletta',

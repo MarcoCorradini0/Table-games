@@ -1,7 +1,23 @@
-import { rank, RANKS, suitIndex, type CardId } from '../game/cards'
+import { DECK, rank, RANKS, suitIndex, type CardId } from '../game/cards'
+import { courtOf } from './courts'
+import { spotsOf } from './pips'
 import { SUITS } from './suits'
 
 interface Pile { x: number; y: number }
+
+const courts = new Map<CardId, HTMLImageElement>()
+
+/** Da chiamare prima della cascata: su un canvas una figura non ancora pronta resterebbe bianca. */
+export async function loadCourts(): Promise<void> {
+  await Promise.allSettled(DECK.map(async (card) => {
+    const src = courtOf(card)
+    if (!src || courts.has(card)) return
+    const image = new Image()
+    image.src = src
+    await image.decode()
+    courts.set(card, image)
+  }))
+}
 
 /**
  * La fine classica del solitario: dai quattro mucchi le carte saltano giù dal re all'asso, rimbalzano
@@ -69,11 +85,13 @@ function drawCard(card: CardId, width: number, scale: number): HTMLCanvasElement
   // Da qui in poi la carta è larga 100, come i cqw del CSS.
   ctx.scale((width * scale) / 100, (width * scale) / 100)
   const suit = SUITS[suitIndex(card)]!
-  const pip = (x: number, y: number, size: number, color: string) => {
+  const pip = (x: number, y: number, size: number, flipped = false) => {
     ctx.save()
     ctx.translate(x, y)
+    if (flipped) ctx.rotate(Math.PI)
     ctx.scale(size / 24, size / 24)
-    ctx.fillStyle = color
+    ctx.translate(-12, -12)
+    ctx.fillStyle = suit.color
     ctx.fill(new Path2D(suit.path))
     ctx.restore()
   }
@@ -81,6 +99,19 @@ function drawCard(card: CardId, width: number, scale: number): HTMLCanvasElement
   ctx.roundRect(0.75, 0.75, 98.5, 138.5, 9)
   ctx.fillStyle = '#fdf8ea'
   ctx.fill()
+
+  const court = courts.get(card)
+  if (court) {
+    // Lo stesso taglio di object-fit e object-position nel CSS.
+    const cut = (court.naturalHeight * 100) / 98
+    ctx.save()
+    ctx.clip()
+    ctx.imageSmoothingQuality = 'high'
+    ctx.drawImage(court, (court.naturalWidth - cut) * 0.65, 0, cut, court.naturalHeight, 0, 42, 100, 98)
+    ctx.restore()
+  }
+  for (const { x, y, size, flipped } of spotsOf(card)) pip(x, y, size, flipped)
+
   ctx.lineWidth = 1.5
   ctx.strokeStyle = 'rgb(0 0 0 / 0.3)'
   ctx.stroke()
@@ -89,12 +120,6 @@ function drawCard(card: CardId, width: number, scale: number): HTMLCanvasElement
   ctx.font = "700 40px 'Rokkitt Variable', Rockwell, Georgia, serif"
   ctx.letterSpacing = '-2.4px'
   ctx.fillText(RANKS[rank(card)]!, 9, 34)
-  pip(67, 8, 25, suit.color)
-  if (rank(card) > 9) {
-    ctx.beginPath()
-    ctx.roundRect(8, 56, 84, 76, 6)
-    ctx.fill()
-    pip(26, 70, 48, '#fdf8ea')
-  } else pip(19, 59, 62, suit.color)
+  pip(79.5, 20.5, 25)
   return canvas
 }
