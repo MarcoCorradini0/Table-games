@@ -1,11 +1,26 @@
 <script lang="ts">
   import { app } from './store.svelte'
+  import Exchange from './screens/Exchange.svelte'
   import Home from './screens/Home.svelte'
   import MatchScreen from './screens/MatchScreen.svelte'
   import NewMatch from './screens/NewMatch.svelte'
+  import PlayerStats from './screens/PlayerStats.svelte'
+  import Receive from './screens/Receive.svelte'
+  import Stats from './screens/Stats.svelte'
 
   const matchId = $derived(app.route.match(/^\/partita\/(\w+)$/)?.[1])
+  const received = $derived(app.route.match(/^\/ricevi\/([\w-]+)$/)?.[1])
+  const playerKey = $derived.by(() => {
+    const encoded = app.route.match(/^\/statistiche\/(.+)$/)?.[1]
+    try { return encoded && decodeURIComponent(encoded) } catch { return undefined }
+  })
   const match = $derived(matchId ? app.match(matchId) : undefined)
+
+  // Ogni schermata si apre dall'alto.
+  $effect(() => {
+    void app.route
+    scrollTo(0, 0)
+  })
 
   // Aggiorna l'app solo dalla schermata iniziale: mai mentre si sta segnando.
   $effect(() => {
@@ -23,6 +38,14 @@
   {#key match.id}<MatchScreen {match} />{/key}
 {:else if app.route === '/nuova'}
   <NewMatch />
+{:else if received}
+  <Receive code={received} />
+{:else if app.route === '/scambio'}
+  <Exchange />
+{:else if playerKey}
+  <PlayerStats {playerKey} />
+{:else if app.route.startsWith('/statistiche')}
+  <Stats />
 {:else}
   <Home />
 {/if}

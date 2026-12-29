@@ -1,10 +1,14 @@
 <script lang="ts">
   import { onMount } from 'svelte'
-  import { fade } from 'svelte/transition'
+  import { backOut } from 'svelte/easing'
+  import { prefersReducedMotion } from 'svelte/motion'
+  import { fade, fly } from 'svelte/transition'
   import { standings, type MatchState } from '../game/scala40'
   import type { Match } from '../game/types'
   import Card from './Card.svelte'
+  import Crown from './Crown.svelte'
   import Pip from './Pip.svelte'
+  import ShareLink from './ShareLink.svelte'
   import { confetti } from './confetti'
   import { suitOf } from './suits'
 
@@ -41,6 +45,7 @@
         </div>
       {/each}
       <div class="vincente">
+        {#if revealed}<span class="corona" in:fly={{ y: -90, delay: 500, duration: prefersReducedMotion.current ? 0 : 600, easing: backOut }}><Crown /></span>{/if}
         <Card faceDown={!revealed}>
           <span class="angolo"><Pip suit={suitOf(seat(winner))} /></span>
           <span class="seme"><Pip suit={suitOf(seat(winner))} /></span>
@@ -69,6 +74,7 @@
     </ol>
 
     <button class="principale" onclick={onrematch}>Rivincita</button>
+    <div class="invia"><ShareLink matches={[match]} label="Invia la partita agli altri" /></div>
     <div class="altro">
       <button class="discreto" onclick={onclose}>Guarda il foglio</button>
       <button class="discreto" onclick={onhome}>Torna all'inizio</button>
@@ -114,6 +120,8 @@
   @keyframes ventaglio { from { transform: rotate(0deg); } }
   @keyframes arriva { from { transform: translateY(5rem) scale(0.6); opacity: 0; } }
 
+  .corona { position: absolute; left: 50%; top: -2.1rem; z-index: 1; margin-left: -1.95rem; font-size: 3rem; }
+
   .angolo { position: absolute; top: 7cqw; left: 7cqw; font-size: 17cqw; }
   .giu { inset: auto 7cqw 7cqw auto; rotate: 180deg; }
   .seme { position: absolute; inset: 0; display: grid; place-items: center; font-size: 58cqw; }
@@ -130,5 +138,6 @@
   .punti { min-width: 2.5rem; text-align: right; font: 650 1.4rem var(--indice); }
 
   .principale { margin-top: 1.25rem; }
+  .invia { margin-top: 0.7rem; }
   .altro { display: flex; justify-content: space-between; margin-top: 0.5rem; }
 </style>

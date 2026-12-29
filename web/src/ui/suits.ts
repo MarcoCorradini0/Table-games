@@ -1,4 +1,5 @@
-/** Ogni posto al tavolo ha un seme: quattro classici, poi il jolly e la corona. */
+/** Ogni posto al tavolo ha un seme: quattro classici, poi il jolly e i denari.
+ * La corona no: e' il segno di chi e' in vantaggio. */
 export interface Suit {
   name: string
   color: string
@@ -27,8 +28,8 @@ export const SUITS: readonly Suit[] = [
     path: 'M12 1.5l3.1 7 7.6.8-5.7 5.1 1.6 7.5L12 18.1l-6.6 3.8L7 14.4 1.3 9.3l7.6-.8z',
   },
   {
-    name: 'corona', color: '#94690f',
-    path: 'M2 6.5l5.2 4.3L12 3l4.8 7.8L22 6.5 19.8 20.5H4.2z',
+    name: 'denari', color: '#94690f',
+    path: 'M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zM12 5a7 7 0 1 1 0 14 7 7 0 0 1 0-14zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8z',
   },
 ]
 

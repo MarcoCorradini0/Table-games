@@ -1,29 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import {
-  RuleError, activePlayers, correctHand, currentState, pendingPlayers, record, standings, turn, undoLast,
+  RuleError, activePlayers, correctHand, currentState, leaders, pendingPlayers, record, standings, turn, undoLast,
 } from './scala40'
-import type { GameEvent, HandEvent, Match, Rules } from './types'
-
-let n = 0
-const newId = () => `e${++n}`
-
-function newMatch(names: string[], rules: Partial<Rules> = {}, firstDealer = names[0]!): Match {
-  return {
-    id: 'm', game: 'scala40', createdAt: 0, firstDealer, events: [],
-    players: names.map((name) => ({ id: name, name })),
-    rules: { limit: 101, maxReentries: 1, notOpenedPoints: 100, ...rules },
-  }
-}
-/** hand('A', { B: 12, C: 'no' }): A chiude, B paga 12, C non ha aperto. */
-function hand(closer: string, points: Record<string, number | 'no'>, id = newId()): HandEvent {
-  const scores = Object.fromEntries(Object.entries(points).map(([player, p]) =>
-    [player, p === 'no' ? { points: 100, opened: false } : { points: p, opened: true }]))
-  return { type: 'hand', id, at: 0, closer, scores }
-}
-const back = (player: string, points: number): GameEvent =>
-  ({ type: 'reentry', id: newId(), at: 0, player, points })
-const stay = (player: string): GameEvent => ({ type: 'stayOut', id: newId(), at: 0, player })
-const play = (match: Match, ...events: GameEvent[]) => events.reduce(record, match)
+import { back, hand, newMatch, play, stay } from './testing'
 
 describe('punti', () => {
   it('chi chiude fa 0, gli altri sommano, chi non apre paga 100', () => {
@@ -158,5 +137,26 @@ describe('correzioni', () => {
   it('annulla toglie solo l’ultima cosa segnata', () => {
     const m = play(newMatch(['A', 'B', 'C'], { limit: 50 }), hand('A', { B: 60, C: 5 }), stay('B'))
     expect(pendingPlayers(m, currentState(undoLast(m)))).toEqual(['B'])
+  })
+})
+
+describe('chi è in vantaggio', () => {
+  const now = (m: Parameters<typeof currentState>[0]) => leaders(m, currentState(m))
+
+  it('nessuno prima della prima mano, poi chi ha meno punti', () => {
+    const m = newMatch(['A', 'B', 'C'])
+    expect(now(m)).toEqual([])
+    expect(now(play(m, hand('B', { A: 12, C: 5 })))).toEqual(['B'])
+    expect(now(play(m, hand('B', { A: 12, C: 5 }), hand('C', { A: 3, B: 20 })))).toEqual(['C'])
+  })
+
+  it('a pari punti sono in testa tutti e due', () => {
+    expect(now(play(newMatch(['A', 'B', 'C']), hand('A', { B: 9, C: 30 }), hand('B', { A: 9, C: 1 })))).toEqual(['A', 'B'])
+  })
+
+  it('chi è fuori non conta; alla fine è in testa chi ha vinto', () => {
+    const m = play(newMatch(['A', 'B', 'C'], { limit: 50, maxReentries: 0 }), hand('A', { B: 60, C: 5 }))
+    expect(now(m)).toEqual(['A'])
+    expect(now(play(m, hand('C', { A: 55 })))).toEqual(['C'])
   })
 })

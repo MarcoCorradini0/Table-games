@@ -1,17 +1,19 @@
 <script lang="ts">
   import { onMount, untrack } from 'svelte'
-  import { cubicInOut, cubicOut } from 'svelte/easing'
+  import { backOut, cubicInOut, cubicOut } from 'svelte/easing'
   import { prefersReducedMotion } from 'svelte/motion'
-  import { crossfade, slide } from 'svelte/transition'
+  import { crossfade, scale, slide } from 'svelte/transition'
   import { app, go, newId } from '../store.svelte'
   import {
-    correctHand, initialState, pendingPlayers, record, timeline, turn, undoLast, type Correction,
+    correctHand, initialState, leaders, pendingPlayers, record, timeline, turn, undoLast, type Correction,
   } from '../game/scala40'
   import type { GameEvent, HandEvent, Match, PlayerId } from '../game/types'
   import ConfirmSheet from '../ui/ConfirmSheet.svelte'
+  import Crown from '../ui/Crown.svelte'
   import HandSheet from '../ui/HandSheet.svelte'
   import PlayerCard from '../ui/PlayerCard.svelte'
   import ReentrySheet from '../ui/ReentrySheet.svelte'
+  import ShareLink from '../ui/ShareLink.svelte'
   import Winner from '../ui/Winner.svelte'
   import { suitOf } from '../ui/suits'
 
@@ -26,6 +28,7 @@
   const next = $derived(turn(match, now))
   /** Finche' non si sa chi rientra il mazzo resta dov'era: il prossimo turno dipende da quello. */
   const dealerShown = $derived(pending.length ? now.lastDealer : next.dealer)
+  const ahead = $derived(leaders(match, now))
   const lastEvent = $derived(match.events.at(-1))
 
   let writing = $state(false)
@@ -98,6 +101,14 @@
 
   const [send, receive] = crossfade({ duration: 500, easing: cubicInOut, fallback: () => ({ duration: 0 }) })
 
+  // La corona vola da una carta all'altra quando i punti hanno finito di scorrere.
+  const [giveCrown, takeCrown] = crossfade({
+    duration: 650,
+    easing: cubicInOut,
+    fallback: (node) => scale(node, { start: 0.2, duration: prefersReducedMotion.current ? 0 : 450, easing: backOut }),
+  })
+  const crown = $derived({ key: 'corona', delay: prefersReducedMotion.current ? 0 : 600 })
+
   let sheet: HTMLElement
   // La mano appena scritta deve essere sempre in vista.
   $effect(() => {
@@ -132,12 +143,16 @@
   <div class="carte colonne">
     {#each match.players as player, seat (player.id)}
       {const out = $derived(now.status[player.id] !== 'in')}
+      {const first = $derived(ahead.includes(player.id))}
       <div
-        class={['giocatore', { distribuita: dealing, fuori: out }]}
+        class={['giocatore', { distribuita: dealing, fuori: out, primo: first }]}
         style:--posto={seat}
         role="group"
-        aria-label="{player.name}: {now.totals[player.id]} punti{out ? ', fuori' : ''}{dealerShown === player.id ? ', dà le carte' : ''}"
+        aria-label="{player.name}: {now.totals[player.id]} punti{out ? ', fuori' : first ? ', in vantaggio' : ''}{dealerShown === player.id ? ', dà le carte' : ''}"
       >
+        <span class="corona">
+          {#if first}<span in:takeCrown|global={crown} out:giveCrown={crown}><Crown /></span>{/if}
+        </span>
         <span class="nome">{player.name}</span>
         <div class="posa" style:--attesa={out && settling ? '0.75s' : '0s'}>
           <PlayerCard suit={suitOf(seat)} total={now.totals[player.id]!} limit={match.rules.limit} faceDown={out} />
@@ -191,6 +206,7 @@
     {#if now.winner !== null}
       <p>Ha vinto {nameOf(now.winner)}</p>
       <button class="principale" onclick={rematch}>Rivincita</button>
+      <div class="invia"><ShareLink matches={[match]} label="Invia la partita agli altri" /></div>
     {:else if pending.length}
       <p><b>{nameOf(pending[0]!)}</b> esce con {now.totals[pending[0]!]}</p>
       <button class="principale" onclick={() => (dismissed = false)}>{nameOf(pending[0]!)} rientra?</button>
@@ -230,7 +246,7 @@
 {:else if deleting}
   <ConfirmSheet
     title="Eliminare la partita?"
-    text="Il foglio e tutti i punti di questa partita spariscono dal telefono."
+    text="Il foglio e tutti i punti spariscono dal telefono, anche dalle statistiche."
     yes="Elimina la partita"
     no="Tienila"
     onyes={remove}
@@ -283,7 +299,20 @@
     transition: opacity 0.4s;
   }
   .fuori .nome { opacity: 0.6; }
+  .corona { display: grid; height: 1.6rem; margin-bottom: -0.35rem; font-size: 1.45rem; }
+  .primo .nome { font-weight: 700; }
   .posa { position: relative; width: 100%; max-width: 7.5rem; }
+  /* Chi e' in testa ha anche la carta bordata d'ottone. */
+  .posa::before {
+    content: '';
+    position: absolute;
+    inset: -4px;
+    border-radius: 0.8rem;
+    background: var(--ottone);
+    opacity: 0;
+    transition: opacity 0.35s;
+  }
+  .primo .posa::before { opacity: 1; transition: opacity 0.5s 1.1s; }
 
   .distribuita .posa { animation: distribuisci 0.55s cubic-bezier(0.2, 0.8, 0.3, 1) backwards calc(var(--posto) * 0.11s); }
   @keyframes distribuisci {
@@ -340,6 +369,7 @@
 
   footer { padding: 0.75rem var(--bordo) calc(0.4rem + env(safe-area-inset-bottom)); text-align: center; }
   footer p { margin-bottom: 0.6rem; font-size: 1.2rem; }
+  .invia { margin-top: 0.7rem; }
   .altro { display: flex; justify-content: space-between; margin-top: 0.4rem; color: var(--su-panno-tenue); }
   .altro .discreto:only-child { margin-inline: auto; }
 </style>

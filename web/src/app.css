@@ -78,6 +78,18 @@ button:disabled { cursor: default; }
 .principale:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 var(--ottone-scuro); }
 .principale:disabled { opacity: 0.45; }
 
+.secondario {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  min-height: 3.5rem;
+  border-radius: 0.75rem;
+  border: 2px solid rgb(246 240 220 / 0.45);
+  font: 650 1.25rem var(--indice);
+}
+.secondario:active { background: rgb(246 240 220 / 0.1); }
+.secondario:disabled { opacity: 0.45; }
+
 .discreto {
   min-height: 2.75rem;
   padding: 0.25rem 0.5rem;

@@ -4,6 +4,8 @@
   import type { Match } from '../game/types'
   import Card from '../ui/Card.svelte'
   import Pip from '../ui/Pip.svelte'
+  import { inIPhoneBrowser } from '../ui/device'
+  import { plural } from '../ui/format'
   import { SUITS, suitOf } from '../ui/suits'
 
   const cuori = SUITS[1]!
@@ -15,7 +17,7 @@
 
   const nameOf = (match: Match, id: string | null) => match.players.find((p) => p.id === id)?.name ?? ''
   const seatOf = (match: Match, id: string | null) => match.players.findIndex((p) => p.id === id)
-  const hands = (count: number) => (count === 1 ? '1 mano' : `${count} mani`)
+  const hands = (count: number) => plural(count, 'mano', 'mani')
 </script>
 
 <main>
@@ -42,6 +44,9 @@
       </button>
     {/each}
     <button class={open.length ? 'secondario' : 'principale'} onclick={() => go('/nuova')}>Nuova partita</button>
+    {#if finished.length}
+      <button class="secondario" onclick={() => go('/statistiche')}>Statistiche</button>
+    {/if}
   </nav>
 
   {#if finished.length}
@@ -62,6 +67,15 @@
       </ul>
     </section>
   {/if}
+
+  <div class="fondo">
+    <button class="discreto" onclick={() => go('/scambio')}>Invia e ricevi</button>
+    {#if app.installPrompt}
+      <button class="discreto" onclick={() => app.install()}>Installa l'app</button>
+    {:else if inIPhoneBrowser}
+      <p>Per averla come app: tocca Condividi, poi Aggiungi alla schermata Home.</p>
+    {/if}
+  </div>
 </main>
 
 <style>
@@ -105,12 +119,8 @@
   nav { display: grid; gap: 0.9rem; margin-top: 2rem; }
   small { display: block; margin-top: 0.15rem; font: 500 1rem/1.3 var(--testo); overflow-wrap: anywhere; }
   .riprendi { padding-block: 0.75rem; }
-  .secondario {
-    min-height: 3.5rem;
-    border-radius: 0.75rem;
-    border: 2px solid rgb(246 240 220 / 0.45);
-    font: 650 1.25rem var(--indice);
-  }
+
+  .fondo { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.25rem 1.5rem; margin-top: auto; padding-top: 2.5rem; color: var(--su-panno-tenue); }
 
   section { margin-top: 2.75rem; text-align: left; }
   h2 { font-size: 1.4rem; margin-bottom: 0.5rem; }

@@ -199,11 +199,21 @@ export function correctHand(match: Match, corrected: HandEvent): Correction {
   return { match: { ...match, events }, lostHands }
 }
 
-/** Dal vincitore in giu': conta chi e' uscito piu' tardi, poi chi ha meno punti. */
-export function standings(match: Match, state: MatchState): PlayerId[] {
-  const exit = (id: PlayerId) => (state.status[id] === 'in' ? Infinity : state.exitHand[id] ?? 0)
-  return match.players.map((p) => p.id).sort((a, b) => {
-    const [ea, eb] = [exit(a), exit(b)]
-    return ea !== eb ? (eb > ea ? 1 : -1) : state.totals[a]! - state.totals[b]!
-  })
+/** Chi e' in vantaggio: ha meno punti tra chi e' in gioco. Piu' di uno se sono pari, nessuno prima di iniziare. */
+export function leaders(match: Setup, state: MatchState): PlayerId[] {
+  if (state.handsPlayed === 0) return []
+  const active = activePlayers(match, state)
+  const best = Math.min(...active.map((id) => state.totals[id]!))
+  return active.filter((id) => state.totals[id] === best)
 }
+
+/** Negativo se a arriva davanti a b: conta chi e' uscito piu' tardi, poi chi ha meno punti. 0 = pari. */
+export function compareRank(state: MatchState, a: PlayerId, b: PlayerId): number {
+  const exit = (id: PlayerId) => (state.status[id] === 'in' ? Infinity : state.exitHand[id] ?? 0)
+  const [ea, eb] = [exit(a), exit(b)]
+  return ea !== eb ? (eb > ea ? 1 : -1) : state.totals[a]! - state.totals[b]!
+}
+
+/** Dal vincitore in giu'. */
+export const standings = (match: Match, state: MatchState): PlayerId[] =>
+  match.players.map((p) => p.id).sort((a, b) => compareRank(state, a, b))
