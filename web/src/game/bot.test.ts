@@ -61,3 +61,20 @@ test.each([['chi vede sempre', caller, 60, 0.75], ['chi mette tutto a ogni mano'
   for (let i = 0; i < games; i++) if (winner([bot, rival], random, i % 2) === 0) won++
   expect(won / games).toBeGreaterThan(atLeast)
 }, 30_000)
+
+/** Il posto 0 apre, il posto 1 rilancia a `to`, il posto 2 lascia: tocca di nuovo al posto 0, con 3000 fiches. */
+function reraised(mine: number[], to: number, random: () => number): Tournament {
+  const t = sitDown(['a', 'b', 'c'], [...mine, ...deckFrom(random).filter((c) => !mine.includes(c))], 0, 3000)
+  const actions: Action[] = [{ type: 'raise', to: 50 }, { type: 'raise', to }, { type: 'fold' }]
+  return viewOf(actions.reduce(act, t), 0)
+}
+
+test('con tante fiches davanti non rischia tutto con carte deboli, con due assi si', () => {
+  const random = seeded(5)
+  const [queenSix, aces] = [[50, 5], [0, 13]]
+  for (let i = 0; i < 40; i++) {
+    expect(decide(reraised(queenSix, 160, random), { loose: 1.2, bold: 1.3 }, random)).not.toEqual({ type: 'raise', to: 3000 })
+    expect(decide(reraised(queenSix, 3000, random), { loose: 1.2, bold: 1.3 }, random)).toEqual({ type: 'fold' })
+    expect(decide(reraised(aces, 3000, random), { loose: 1, bold: 1 }, random)).toEqual({ type: 'call' })
+  }
+})

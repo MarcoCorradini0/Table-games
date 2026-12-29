@@ -1,5 +1,5 @@
 import type { CardId } from './cards'
-import { blinds, isAlive, options, potOf, type Action, type Seat, type Tournament } from './holdem'
+import { blinds, isAlive, options, potOf, type Action, type Tournament } from './holdem'
 import { height, score, straightTop } from './poker'
 
 /**
@@ -92,18 +92,23 @@ const observed = (times: number, chances: number, usual: number, trust = 10) => 
 const OPENING = [0.6, 0.62, 0.46, 0.31, 0.23, 0.18]
 const opening = (behind: number, headsUp: boolean) => (headsUp ? 0.82 : OPENING[Math.min(behind, OPENING.length - 1)]!)
 
-/** Quanto spesso mette tutto prima del flop: si impara in poche mani, perché è il modo più semplice di fare paura. */
-const shoving = (s: Seat) => observed(s.habits.shoved, s.habits.hands, 0.05, 3)
+/** Quanto spesso mette tutto prima del flop: si impara in poche mani, ma quella di adesso non conta ancora. */
+const shoving = (t: Tournament, seat: number) => {
+  const { shoved, hands } = t.seats[seat]!.habits
+  const now = t.log.some((p) => p.seat === seat && p.street === 0 && p.kind === 'raise' && p.allIn) ? 1 : 0
+  return observed(shoved - now, hands - 1, 0.05, 3)
+}
 
 /** Che parte delle mani rilancerebbe così prima del flop. */
-function raisingShare(t: Tournament, seat: Seat, raises: number, behind: number, bigBlinds: number | null): number {
+function raisingShare(t: Tournament, who: number, raises: number, behind: number, bigBlinds: number | null): number {
+  const seat = t.seats[who]!
   const headsUp = t.seats.filter(isAlive).length === 2
   const usual = headsUp ? 0.45 : 0.2
   const habit = clamp(observed(seat.habits.raised, seat.habits.hands, usual, 8) / usual, 0.45, 4.5)
   let share = raises === 0 ? opening(behind, headsUp) * habit : raises === 1 ? 0.1 * habit ** 1.3 : 0.045 * habit ** 1.6
   if (bigBlinds !== null && bigBlinds <= 14) share = Math.max(share, (raises === 0 ? 0.32 : 0.16) * habit)
   // Mettere tutto quando si hanno tante fiches non è un'apertura come le altre.
-  if (bigBlinds !== null && bigBlinds > 25) share = clamp(shoving(seat) * 1.1, 0.05, 1)
+  if (bigBlinds !== null && bigBlinds > 25) share = clamp(shoving(t, who) * 1.1, 0.05, 1)
   return clamp(share, 0.025, 1)
 }
 
@@ -124,7 +129,7 @@ function rangeOf(t: Tournament, who: number, tables: Float32Array[], dead: Uint8
     if (p.street === 0) {
       const raises = t.log.slice(0, n).filter((x) => x.kind === 'raise').length
       if (p.kind === 'raise') {
-        const from = 1 - raisingShare(t, seat, raises, p.behind, p.allIn ? p.amount / big : null)
+        const from = 1 - raisingShare(t, who, raises, p.behind, p.allIn ? p.amount / big : null)
         like = (s) => (s >= from ? 1 : 0.02 + 0.5 * Math.exp((s - from) / 0.05))
       } else if (p.kind === 'call') {
         const share = clamp((raises === 0 ? 0.6 : raises === 1 ? 0.36 : 0.14) * entering * (headsUp ? 1.5 : 1), 0.06, 1)
@@ -250,7 +255,7 @@ export function decide(view: Tournament, style: Style, random: () => number = Ma
   const effective = Math.min(seat.chips + seat.bet, deepest)
   const headsUp = view.seats.filter(isAlive).length === 2
   const raises = view.log.filter((p) => p.street === 0 && p.kind === 'raise')
-  const wild = Math.max(...rivals.map((i) => shoving(view.seats[i]!)))
+  const wild = Math.max(...rivals.map((i) => shoving(view, i)))
   const toRaise = (amount: number): Action => {
     const to = clamp(Math.round(amount / small) * small, can.min, can.max)
     // Se resterebbe poco o niente, tanto vale mettere tutto.
@@ -269,7 +274,7 @@ export function decide(view: Tournament, style: Style, random: () => number = Ma
       return cheap && strength > (headsUp ? 0.15 : 0.55) + wild * 0.5 ? { type: 'call' } : { type: 'fold' }
     }
     const last = raises.at(-1)!
-    const theirs = raisingShare(view, view.seats[last.seat]!, raises.length - 1, last.behind, last.allIn ? last.amount / big : null)
+    const theirs = raisingShare(view, last.seat, raises.length - 1, last.behind, last.allIn ? last.amount / big : null)
     const inPosition = lastToSpeak(view, me)
     const value = strength >= 1 - theirs * 0.24 * style.bold
     const bluff = raises.length === 1 && theirs > 0.2 && strength > 0.5 && random() < 0.09 * style.bold
@@ -290,7 +295,7 @@ export function decide(view: Tournament, style: Style, random: () => number = Ma
     if (!rival.chips) return 0
     const stubborn = clamp(observed(rival.habits.folded, rival.habits.faced, 0.45, 12) / 0.45, 0.3, 1.6)
     if (view.street === 0) {
-      const calls = clamp(0.44 - 0.013 * (Math.min(raise, rival.chips + rival.bet) / big), 0.1, 0.45) / Math.sqrt(headsUp ? 1 : 1.6)
+      const calls = clamp(0.44 - 0.013 * (Math.min(raise, rival.chips + rival.bet) / big), raises.length > 1 ? 0.4 : 0.1, 0.45) / Math.sqrt(headsUp ? 1 : 1.6)
       return clamp((1 - calls) * stubborn ** 0.6, 0, 0.93)
     }
     const share = (raise - view.toMatch) / (pot + raise - seat.bet)
@@ -315,7 +320,7 @@ export function decide(view: Tournament, style: Style, random: () => number = Ma
     const allIn = Math.min(can.max, Math.max(can.min, deepest))
     const sizes = view.street === 0 ? [] : [0.35, 0.65, 1].map((part) => toRaise(view.toMatch + (pot + can.call) * part))
     const shoveRatio = (allIn - view.toMatch) / (pot + can.call)
-    if (view.street === 0 ? effective <= big * 16 || raises.length > 1 : shoveRatio < 2.2) sizes.push({ type: 'raise', to: allIn })
+    if (view.street === 0 ? effective <= big * 16 || raises.length > 2 : shoveRatio < 1.3) sizes.push({ type: 'raise', to: allIn })
     const seen = new Set<number>()
     for (const action of sizes) {
       if (action.type !== 'raise' || seen.has(action.to)) continue

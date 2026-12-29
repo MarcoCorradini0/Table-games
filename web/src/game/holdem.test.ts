@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { DECK, shuffled, type CardId } from './cards'
-import { act, advance, blinds, handsToRise, isOver, isShowdown, nextHand, options, potOf, sitDown, START_CHIPS, type Action, type Tournament } from './holdem'
+import { act, advance, blinds, handsToRise, isOver, isShowdown, nextHand, options, potOf, sitDown, type Action, type Tournament } from './holdem'
 import { bestFive, describe as say, Rank, score } from './poker'
 
 /** Carte scritte come "Ah Kd": p picche, c cuori, f fiori, q quadri. */
@@ -54,6 +54,11 @@ describe('i bui e i turni', () => {
     expect(t.turn).toBeNull()
     t = advance(t)
     expect([t.board.length, t.turn, potOf(t)]).toEqual([3, 1, 80])
+  })
+
+  test('ci si siede con le fiches scelte, bui compresi', () => {
+    const t = sitDown(['a', 'b', 'c'], shuffled(), 0, 6000)
+    expect(t.seats.map((s) => s.chips + s.bet)).toEqual([6000, 6000, 6000])
   })
 
   test('in due il mazziere mette il buio piccolo, parla per primo e dopo il flop per secondo', () => {
@@ -149,7 +154,7 @@ test('duemila mani a caso: le fiches non si creano e non spariscono, e ogni torn
           const r = Math.random()
           t = act(t, r < 0.2 && o.call ? fold : r < 0.35 && o.canRaise ? raise(r < 0.23 ? o.max : Math.min(o.max, o.min + Math.floor(Math.random() * 100))) : call)
         }
-        expect(total(t)).toBe(players * START_CHIPS)
+        expect(total(t)).toBe(players * 1500)
         expect(Math.min(...chips(t))).toBeGreaterThanOrEqual(0)
       }
       expect(t.result!.won.reduce((a, b) => a + b, 0)).toBe(potOf(t))

@@ -5,7 +5,9 @@ import { score } from './poker'
  * Un torneo di Texas Hold'em senza limite: fiches finte, bui che crescono, vince chi resta con tutte.
  * Il posto 0 è chi gioca col telefono. Lo stato è un oggetto semplice: si salva così com'è.
  */
-export const START_CHIPS = 1500
+
+/** Con quante fiches ci si siede: con 1500 bastano pochi colpi, con 6000 c'è tempo per rifarsi. */
+export type Stack = 1500 | 3000 | 6000
 const HANDS_PER_LEVEL = 8
 const BLINDS = [[10, 20], [15, 30], [25, 50], [50, 100], [75, 150], [100, 200], [150, 300], [250, 500], [400, 800], [600, 1200], [1000, 2000]] as const
 
@@ -77,9 +79,9 @@ function after(seats: readonly Seat[], from: number, ok: (s: Seat) => boolean): 
 }
 const edit = (seats: readonly Seat[], at: number, change: Partial<Seat>) => seats.map((s, i) => (i === at ? { ...s, ...change } : s))
 
-export function sitDown(names: readonly string[], deck: readonly CardId[], dealer = 0): Tournament {
+export function sitDown(names: readonly string[], deck: readonly CardId[], dealer = 0, stack: Stack = 1500): Tournament {
   const seats = names.map((name): Seat => ({
-    name, chips: START_CHIPS, bet: 0, paid: 0, cards: [], folded: false, acted: false, place: null,
+    name, chips: stack, bet: 0, paid: 0, cards: [], folded: false, acted: false, place: null,
     habits: { hands: 0, entered: 0, raised: 0, shoved: 0, faced: 0, folded: 0, spoke: 0, bet: 0 },
   }))
   return deal({ seats, dealer, hand: 0, deck, board: [], street: 0, turn: null, toMatch: 0, lastRaise: 0, log: [], result: null }, deck)

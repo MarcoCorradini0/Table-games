@@ -6,7 +6,7 @@
   import { decide, viewOf, type Style } from '../game/bot'
   import { shuffled, type CardId } from '../game/cards'
   import {
-    act, advance, blinds, finished, handsToRise, isAlive, isOver, isShowdown, nextHand, options, potOf, sitDown, START_CHIPS,
+    act, advance, blinds, finished, handsToRise, isAlive, isOver, isShowdown, nextHand, options, potOf, sitDown,
     type Action,
   } from '../game/holdem'
   import { bestFive, describe, score } from '../game/poker'
@@ -32,6 +32,7 @@
   const found = loadPoker()
   let saved = $state.raw<SavedPoker>(found)
   let rivals = $state(found.rivals)
+  let stack = $state(found.stack)
   const table = $derived(saved.table)
   let sheet = $state<'regole' | 'lascia' | null>(null)
   /** Le puntate stanno scivolando nel piatto. */
@@ -113,8 +114,8 @@
   function sit(): void {
     const chosen = RIVALS.map((r) => ({ r, at: Math.random() })).sort((a, b) => a.at - b.at).slice(0, rivals).map(({ r }) => r)
     fresh({
-      rivals, styles: chosen.map((r) => r.style),
-      table: sitDown(['Tu', ...chosen.map((r) => r.name)], shuffled(), Math.floor(Math.random() * (rivals + 1))),
+      rivals, stack, styles: chosen.map((r) => r.style),
+      table: sitDown(['Tu', ...chosen.map((r) => r.name)], shuffled(), Math.floor(Math.random() * (rivals + 1)), stack),
     })
   }
 
@@ -387,7 +388,7 @@
       <p>{me!.place === 1 ? `Tutte le fiches sono tue, in ${plural(table!.hand, 'mano', 'mani')}.` : `Sei fuori alla mano ${table!.hand}, su ${table!.seats.length} al tavolo.`}</p>
     {:else}
       <h2>Texas Hold'em</h2>
-      <p>{chips(START_CHIPS)} fiches a testa, i bui crescono ogni 8 mani. Vince chi resta con tutte.</p>
+      <p>I bui partono da 10 e 20 e crescono ogni 8 mani. Vince chi resta con tutte le fiches.</p>
     {/if}
     <Choice
       legend="Quanti avversari"
@@ -395,9 +396,15 @@
       options={[{ value: 1, title: 'Uno', note: 'Faccia a faccia' }, { value: 3, title: 'Tre', note: 'Tavolo classico' }, { value: 5, title: 'Cinque', note: 'Il più lungo' }]}
       bind:value={rivals}
     />
-    {@render numbers()}
+    <Choice
+      legend="Quante fiches a testa"
+      name="fiches"
+      options={[{ value: 1500, title: '1500', note: 'Partita veloce' }, { value: 3000, title: '3000', note: 'Torneo classico' }, { value: 6000, title: '6000', note: 'Si gioca a lungo' }]}
+      bind:value={stack}
+    />
     <button class="principale" onclick={sit}>{over ? 'Rivincita' : 'Siediti al tavolo'}</button>
     <button class="discreto" onclick={() => go('/')}>Torna all'inizio</button>
+    {@render numbers()}
   </Sheet>
 {/if}
 
@@ -562,6 +569,7 @@
 
   canvas { position: fixed; inset: 0; z-index: 10; width: 100%; height: 100%; pointer-events: none; }
   h2 { font-size: 1.6rem; }
+  :global(fieldset) + .principale { margin-top: 1.1rem; }
   .nota { margin-block: 0.8rem; color: var(--inchiostro-tenue); text-align: center; }
   .principale + .discreto { display: block; margin: 0.6rem auto 0; font-weight: 500; }
 </style>

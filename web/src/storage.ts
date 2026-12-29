@@ -1,5 +1,5 @@
 import type { Style } from './game/bot'
-import { noTournaments, type PokerTally, type Tournament } from './game/holdem'
+import { noTournaments, type PokerTally, type Stack, type Tournament } from './game/holdem'
 import { isWon, noGames, replay, type Draw, type Game, type Tally } from './game/klondike'
 import { currentState } from './game/scala40'
 import type { Match } from './game/types'
@@ -91,6 +91,8 @@ export interface SavedPoker {
   version: 1
   /** Quanti avversari nel prossimo torneo. */
   rivals: 1 | 3 | 5
+  /** Con quante fiches si comincia. */
+  stack: Stack
   table: Tournament | null
   /** Come giocano gli avversari al tavolo, dal posto 1 in poi. */
   styles: Style[]
@@ -98,7 +100,7 @@ export interface SavedPoker {
 }
 
 export function loadPoker(): SavedPoker {
-  const fresh: SavedPoker = { version: 1, rivals: 3, table: null, styles: [], tally: noTournaments }
+  const fresh: SavedPoker = { version: 1, rivals: 3, stack: 3000, table: null, styles: [], tally: noTournaments }
   try {
     const data = JSON.parse(localStorage.getItem(POKER_KEY) ?? 'null') as SavedPoker | null
     return data?.version === 1 ? { ...fresh, ...data } : fresh
