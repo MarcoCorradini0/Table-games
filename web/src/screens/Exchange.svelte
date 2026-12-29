@@ -17,17 +17,17 @@
 
 <header>
   <button class="discreto" onclick={() => go('/')}>Inizio</button>
-  <h1>Invia e ricevi</h1>
+  <h1>Condividi e ricevi</h1>
 </header>
 
 <main>
   <section>
     <h2>Tutte le tue partite in un link</h2>
     {#if count}
-      <p>Le partite stanno solo su questo telefono. Mandati il link in chat ogni tanto: se cambi telefono lo apri lì e ritrovi tutto. Va bene anche per chi si è perso qualche serata.</p>
-      <ShareLink primary matches={app.saved.matches} label="Invia {plural(count, 'partita', 'partite')}" />
+      <p>Le partite stanno solo su questo telefono. Ogni tanto condividi il link e tienilo in una chat: se cambi telefono lo apri lì e ritrovi tutto. Va bene anche per chi si è perso qualche serata.</p>
+      <ShareLink primary matches={app.saved.matches} label="Condividi {plural(count, 'partita', 'partite')}" />
     {:else}
-      <p>Qui potrai mandare tutte le tue partite a un altro telefono. Per ora non ce n'è nessuna.</p>
+      <p>Quando avrai giocato, da qui potrai condividere tutte le tue partite con WhatsApp o un'altra app.</p>
     {/if}
   </section>
 

@@ -74,7 +74,7 @@
     </ol>
 
     <button class="principale" onclick={onrematch}>Rivincita</button>
-    <div class="invia"><ShareLink matches={[match]} label="Invia la partita agli altri" /></div>
+    <div class="invia"><ShareLink matches={[match]} label="Condividi la partita" /></div>
     <div class="altro">
       <button class="discreto" onclick={onclose}>Guarda il foglio</button>
       <button class="discreto" onclick={onhome}>Torna all'inizio</button>

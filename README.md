@@ -1,4 +1,4 @@
-# Segnapunti
+# Scaletta
 
 Il segnapunti di famiglia per Scala 40. Si gioca con le carte vere: qui si segnano solo punti,
 uscite, rientri e vittorie. Funziona sul telefono anche senza rete e si installa dalla pagina

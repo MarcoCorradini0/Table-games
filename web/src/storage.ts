@@ -1,6 +1,7 @@
 import { currentState } from './game/scala40'
 import type { Match } from './game/types'
 
+// Il vecchio nome dell'app: non va cambiato, o le partite gia' salvate non si trovano piu'.
 const KEY = 'segnapunti'
 const BACKUP_KEY = 'segnapunti-illeggibile'
 

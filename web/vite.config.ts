@@ -38,8 +38,8 @@ export default defineConfig({
       workbox: { globPatterns: ['**/*.{js,css,html,svg,png,woff2}'] },
       manifest: {
         id: './',
-        name: 'Segnapunti Scala 40',
-        short_name: 'Segnapunti',
+        name: 'Scaletta',
+        short_name: 'Scaletta',
         description: 'Il segnapunti per le partite di Scala 40 in famiglia.',
         lang: 'it',
         start_url: './',

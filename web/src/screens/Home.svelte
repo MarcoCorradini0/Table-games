@@ -33,8 +33,8 @@
     {/each}
   </div>
 
-  <h1>Scala 40</h1>
-  <p class="sotto">Voi giocate, qui restano i punti.</p>
+  <h1>Scaletta</h1>
+  <p class="sotto">Voi giocate a Scala 40, qui restano i punti.</p>
 
   <nav>
     {#each open as { match, state } (match.id)}
@@ -69,7 +69,7 @@
   {/if}
 
   <div class="fondo">
-    <button class="discreto" onclick={() => go('/scambio')}>Invia e ricevi</button>
+    <button class="discreto" onclick={() => go('/scambio')}>Condividi e ricevi</button>
     {#if app.installPrompt}
       <button class="discreto" onclick={() => app.install()}>Installa l'app</button>
     {:else if inIPhoneBrowser}

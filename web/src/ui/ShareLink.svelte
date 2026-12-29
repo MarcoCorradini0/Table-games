@@ -4,7 +4,7 @@
   import type { Match } from '../game/types'
   import { plural } from './format'
 
-  /** Il pulsante che manda una o piu' partite con un link. */
+  /** Apre il menu di condivisione del telefono (WhatsApp e le altre app) con una o piu' partite in un link. */
   interface Props { matches: readonly Match[]; label: string; primary?: boolean }
   let { matches, label, primary = false }: Props = $props()
 
@@ -32,25 +32,37 @@
     return `Scala 40: ${winner ? `vince ${winner} in ` : ''}${plural(end.handsPlayed, 'mano', 'mani')}. Apri il link per averla nelle tue statistiche.`
   })
 
-  async function send() {
+  async function share() {
     message = ''
     try {
       if (navigator.share) {
-        await navigator.share({ text, url: link })
-      } else {
-        await navigator.clipboard.writeText(`${text}\n${link}`)
-        message = 'Link copiato: incollalo in una chat.'
+        await navigator.share({ title: 'Scaletta', text, url: link })
+        if (link.length > LONG_LINK) message = 'Il link è lunghissimo: se WhatsApp lo taglia, mandalo per email.'
+        return
       }
-      if (link.length > LONG_LINK) message = 'Il link è lunghissimo: se WhatsApp lo taglia, mandalo per email.'
     } catch (error) {
-      if (!(error instanceof DOMException && error.name === 'AbortError')) message = 'Invio non riuscito. Riprova.'
+      // Menu chiuso senza scegliere: va bene cosi'. Se invece non si e' aperto, si copia il link.
+      if (error instanceof DOMException && error.name === 'AbortError') return
+    }
+    try {
+      await navigator.clipboard.writeText(`${text}\n${link}`)
+      message = 'Qui il menu di condivisione non si apre: ho copiato il link, incollalo in una chat.'
+    } catch {
+      message = 'Condivisione non riuscita. Riprova.'
     }
   }
 </script>
 
-<button class={primary ? 'principale' : 'secondario'} disabled={!link} onclick={send}>{label}</button>
+<button class={primary ? 'principale' : 'secondario'} disabled={!link} onclick={share}>
+  <span>
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.2 10.7l7.6-4.4M8.2 13.3l7.6 4.4" /><circle cx="18" cy="5" r="3" /><circle cx="6" cy="12" r="3" /><circle cx="18" cy="19" r="3" /></svg>
+    {label}
+  </span>
+</button>
 {#if message}<p role="status">{message}</p>{/if}
 
 <style>
+  span { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; }
+  svg { width: 1.35rem; height: 1.35rem; flex: none; fill: currentColor; stroke: currentColor; stroke-width: 2; }
   p { margin-top: 0.4rem; text-align: center; font-size: 1rem; }
 </style>

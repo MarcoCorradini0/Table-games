@@ -41,7 +41,7 @@
       {@render single(matches[0]!)}
     {/if}
     {#if inIPhoneBrowser}
-      <p class="aiuto">Hai l'app sulla schermata Home? Copia il messaggio e incollalo lì, in “Invia e ricevi”: questa pagina e l'app non si vedono tra loro.</p>
+      <p class="aiuto">Hai l'app sulla schermata Home? Copia il messaggio e incollalo lì, in “Condividi e ricevi”: questa pagina e l'app non si vedono tra loro.</p>
     {/if}
   {:catch}
     <p>Questo link è rovinato o incompleto. Fattelo mandare di nuovo.</p>

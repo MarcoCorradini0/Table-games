@@ -206,7 +206,7 @@
     {#if now.winner !== null}
       <p>Ha vinto {nameOf(now.winner)}</p>
       <button class="principale" onclick={rematch}>Rivincita</button>
-      <div class="invia"><ShareLink matches={[match]} label="Invia la partita agli altri" /></div>
+      <div class="invia"><ShareLink matches={[match]} label="Condividi la partita" /></div>
     {:else if pending.length}
       <p><b>{nameOf(pending[0]!)}</b> esce con {now.totals[pending[0]!]}</p>
       <button class="principale" onclick={() => (dismissed = false)}>{nameOf(pending[0]!)} rientra?</button>
