@@ -3,13 +3,13 @@ import { DECK, isRed, rank, suitIndex, type CardId } from './cards'
 /** Il solitario classico (Klondike). Come per Scala 40 si salvano solo le mosse: il tavolo si ricalcola. */
 export type Draw = 1 | 3
 
-export interface Column { cards: readonly CardId[]; /** Quante, dall'alto, sono coperte. */ down: number }
+interface Column { cards: readonly CardId[]; /** Quante, dall'alto, sono coperte. */ down: number }
 export interface Table {
   draw: Draw
-  /** L'ultima e' la prossima da pescare. */
+  /** L'ultima è la prossima da pescare. */
   stock: readonly CardId[]
   waste: readonly CardId[]
-  /** Quante carte ha gia' in cima ogni seme: 0 = manca l'asso, 13 = completo. */
+  /** Quante carte ha già in cima ogni seme: 0 = manca l'asso, 13 = completo. */
   up: readonly number[]
   columns: readonly Column[]
 }
@@ -31,7 +31,7 @@ export function start(deal: readonly CardId[], draw: Draw): Table {
   return { draw, stock: deal.slice(next).reverse(), waste: [], up: [0, 0, 0, 0], columns }
 }
 
-/** Le carte che si alzerebbero; vuoto se da li' non se ne possono prendere cosi' tante. */
+/** Le carte che si alzerebbero; vuoto se da lì non se ne possono prendere così tante. */
 export function lift(table: Table, from: number, count: number): readonly CardId[] {
   if (from < FOUNDATION) {
     const { cards, down } = table.columns[from]!
@@ -56,7 +56,7 @@ export function fits(table: Table, cards: readonly CardId[], to: number): boolea
 
 const replaceAt = <T>(list: readonly T[], at: number, value: T): T[] => list.map((x, i) => (i === at ? value : x))
 
-/** Gioca una mossa e restituisce il tavolo nuovo. Se la mossa non e' valida lancia un errore. */
+/** Gioca una mossa e restituisce il tavolo nuovo. Se la mossa non è valida lancia un errore. */
 export function play(table: Table, [from, to, count]: Move): Table {
   if (from === STOCK) {
     if (table.stock.length) {
@@ -93,12 +93,12 @@ export function bestMove(table: Table, from: number, count: number): Move | null
   const columns = table.columns.map((_, i) => i).filter((i) => i !== from && fits(table, cards, i))
   const occupied = columns.find((i) => table.columns[i]!.cards.length)
   if (occupied !== undefined) return [from, occupied, count]
-  // Un re che e' gia' in fondo alla sua colonna non guadagna niente a cambiare posto.
+  // Un re che è già in fondo alla sua colonna non guadagna niente a cambiare posto.
   const alreadyFirst = from < FOUNDATION && table.columns[from]!.cards.length === count
   return columns.length && !alreadyFirst ? [from, columns[0]!, count] : null
 }
 
-/** Niente piu' carte coperte: il resto e' solo da mettere in ordine. */
+/** Niente più carte coperte: il resto è solo da mettere in ordine. */
 export const canFinish = (table: Table): boolean =>
   !isWon(table) && table.columns.every((c) => c.down === 0) && (table.draw === 1 || table.stock.length + table.waste.length === 0)
 

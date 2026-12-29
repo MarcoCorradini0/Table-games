@@ -1,5 +1,5 @@
 /** Ogni posto al tavolo ha un seme: quattro classici, poi il jolly e i denari.
- * La corona no: e' il segno di chi e' in vantaggio. */
+ * La corona no: è il segno di chi è in vantaggio. */
 export interface Suit {
   name: string
   color: string

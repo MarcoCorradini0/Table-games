@@ -6,7 +6,6 @@
   --foglio: #f2ebd5;
   --quadretti: #cfd8c4;
   --bordeaux: #7d1a33;
-  --bordeaux-scuro: #5c1024;
   --rosso: #bd1f30;
   --ottone: #d9ae4f;
   --ottone-scuro: #a87b22;
@@ -24,7 +23,7 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
-/* overscroll-behavior vale per la pagina solo se sta su html: niente rimbalzo ne' ricarica tirando giu'. */
+/* overscroll-behavior vale per la pagina solo se sta su html: niente rimbalzo né ricarica tirando giù. */
 html { background: var(--panno); -webkit-text-size-adjust: 100%; overscroll-behavior: none; }
 
 body {
@@ -35,7 +34,7 @@ body {
   -webkit-tap-highlight-color: transparent;
 }
 
-/* Il tavolo: luce al centro, bordi in ombra. Fisso, cosi' non si ridisegna scorrendo. */
+/* Il tavolo: luce al centro, bordi in ombra. Fisso, così non si ridisegna scorrendo. */
 body::before {
   content: '';
   position: fixed;
@@ -56,6 +55,8 @@ body::before {
 
 h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
 ol, ul { list-style: none; }
+
+/*noinspection ALL*/
 h1, h2, h3 { font-family: var(--indice); font-weight: 650; line-height: 1.1; text-wrap: balance; }
 
 button, input { font: inherit; font-variant-numeric: inherit; color: inherit; }

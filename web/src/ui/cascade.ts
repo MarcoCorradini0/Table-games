@@ -1,10 +1,10 @@
 import { rank, RANKS, suitIndex, type CardId } from '../game/cards'
 import { SUITS } from './suits'
 
-export interface Pile { x: number; y: number }
+interface Pile { x: number; y: number }
 
 /**
- * La fine classica del solitario: dai quattro mucchi le carte saltano giu' dal re all'asso, rimbalzano
+ * La fine classica del solitario: dai quattro mucchi le carte saltano giù dal re all'asso, rimbalzano
  * e lasciano la scia. `piles` sono gli angoli in alto a sinistra dei mucchi; `done` arriva alla fine.
  */
 export function cascade(canvas: HTMLCanvasElement, width: number, piles: Pile[], done: () => void): () => void {
@@ -37,7 +37,7 @@ export function cascade(canvas: HTMLCanvasElement, width: number, piles: Pile[],
     launched++
   }
 
-  // Passo fisso: la scia e' uguale su uno schermo a 60 o a 120 Hz.
+  // Passo fisso: la scia è uguale su uno schermo a 60 o a 120 Hz.
   const step = 1 / 60
   let [time, last, nextLaunch] = [0, performance.now(), 0]
   let frame = requestAnimationFrame(function draw(now) {
@@ -66,7 +66,7 @@ function drawCard(card: CardId, width: number, scale: number): HTMLCanvasElement
   canvas.width = Math.ceil(width * scale)
   canvas.height = Math.ceil(width * 1.4 * scale)
   const ctx = canvas.getContext('2d')!
-  // Da qui in poi la carta e' larga 100, come i cqw del CSS.
+  // Da qui in poi la carta è larga 100, come i cqw del CSS.
   ctx.scale((width * scale) / 100, (width * scale) / 100)
   const suit = SUITS[suitIndex(card)]!
   const pip = (x: number, y: number, size: number, color: string) => {

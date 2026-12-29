@@ -6,12 +6,12 @@ export interface Rival {
   name: string
   /** Partite finite giocate insieme. */
   matches: number
-  /** Quante volte e' arrivato davanti a questo avversario. */
+  /** Quante volte è arrivato davanti a questo avversario. */
   ahead: number
 }
 
 export interface PlayerStats {
-  /** Riconosce la stessa persona da una partita all'altra: il nome, senza maiuscole ne' accenti. */
+  /** Riconosce la stessa persona da una partita all'altra: il nome, senza maiuscole né accenti. */
   key: string
   name: string
   matches: number
@@ -31,7 +31,7 @@ export interface PlayerStats {
 export interface Stats {
   matches: number
   hands: number
-  /** Dal piu' vincente in giu'. */
+  /** Dal più vincente in giù. */
   players: PlayerStats[]
   bestStreak: { name: string; wins: number } | null
   lowestWin: { name: string; points: number } | null
@@ -61,7 +61,7 @@ export function computeStats(matches: readonly Match[]): Stats {
         key, name, matches: 0, wins: 0, hands: 0, closed: 0, points: 0,
         notOpened: 0, reentries: 0, streak: 0, bestStreak: 0, rivals: [],
       }
-      person.name = name // l'ultimo modo in cui e' stato scritto
+      person.name = name // l'ultimo modo in cui è stato scritto
       person.matches++
       person.reentries += end.reentries[id]!
       people.set(key, person)

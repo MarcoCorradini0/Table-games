@@ -2,7 +2,7 @@
 
 Il segnapunti di famiglia per Scala 40. Si gioca con le carte vere: qui si segnano solo punti,
 uscite, rientri e vittorie. Funziona sul telefono anche senza rete e si installa dalla pagina
-("Aggiungi a schermata Home"). Da soli si gioca al solitario (Klondike) e a poker (Texas Hold'em) contro il computer.
+("Aggiungi alla schermata Home"). Da soli si gioca al solitario (Klondike) e a poker (Texas Hold'em) contro il computer.
 
 ## Regole di casa
 
@@ -20,7 +20,9 @@ uscite, rientri e vittorie. Funziona sul telefono anche senza rete e si installa
 docker compose up
 ```
 
-Poi apri <http://localhost:5180>. Test, controllo dei tipi e build:
+Poi apri <http://localhost:5180>.
+
+Test, controllo dei tipi e build:
 
 ```powershell
 docker compose run --rm web npm test

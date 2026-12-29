@@ -38,7 +38,7 @@ test('vede solo le sue carte: niente mazzo, niente carte degli altri', () => {
 
 test('cinque avversari finiscono sempre il torneo con mosse valide', () => {
   const random = seeded(7)
-  // act() lancia un errore se la mossa non e' permessa.
+  // act() lancia un errore se la mossa non è permessa.
   for (let i = 0; i < 6; i++) expect(winner([bot, bot, bot, bot, bot, bot], random, i)).toBeGreaterThanOrEqual(0)
 })
 

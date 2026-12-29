@@ -5,7 +5,7 @@
   import { plural } from './format'
   import Icon from './Icon.svelte'
 
-  /** Apre il menu di condivisione del telefono (WhatsApp e le altre app) con una o piu' partite in un link. */
+  /** Apre il menu di condivisione del telefono (WhatsApp e le altre app) con una o più partite in un link. */
   interface Props { matches: readonly Match[]; label: string; primary?: boolean }
   let { matches, label, primary = false }: Props = $props()
 
@@ -42,7 +42,7 @@
         return
       }
     } catch (error) {
-      // Menu chiuso senza scegliere: va bene cosi'. Se invece non si e' aperto, si copia il link.
+      // Menu chiuso senza scegliere: va bene così. Se invece non si è aperto, si copia il link.
       if (error instanceof DOMException && error.name === 'AbortError') return
     }
     try {

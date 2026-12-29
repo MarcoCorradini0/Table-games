@@ -26,7 +26,7 @@
   const now = $derived(states.at(-1) ?? initialState(match))
   const pending = $derived(pendingPlayers(match, now))
   const next = $derived(turn(match, now))
-  /** Finche' non si sa chi rientra il mazzo resta dov'era: il prossimo turno dipende da quello. */
+  /** Finché non si sa chi rientra il mazzo resta dov'era: il prossimo turno dipende da quello. */
   const dealerShown = $derived(pending.length ? now.lastDealer : next.dealer)
   const ahead = $derived(leaders(match, now))
   const lastEvent = $derived(match.events.at(-1))
@@ -40,7 +40,7 @@
   let settling = $state(false)
   let settleTimer: ReturnType<typeof setTimeout> | undefined
 
-  // Aprendo una partita gia' finita si vede il foglio, non di nuovo la festa.
+  // Aprendo una partita già finita si vede il foglio, non di nuovo la festa.
   dismissed = untrack(() => now.winner !== null)
   // Le carte si distribuiscono solo la prima volta.
   const dealing = untrack(() => match.events.length === 0)
@@ -117,7 +117,7 @@
     return () => clearTimeout(timer)
   })
 
-  // Lo schermo resta acceso mentre il telefono e' sul tavolo.
+  // Lo schermo resta acceso mentre il telefono è sul tavolo.
   onMount(() => {
     let lock: WakeLockSentinel | undefined
     const keepAwake = async () => {
@@ -302,7 +302,7 @@
   .corona { display: grid; height: 1.6rem; margin-bottom: -0.35rem; font-size: 1.45rem; }
   .primo .nome { font-weight: 700; }
   .posa { position: relative; width: 100%; max-width: 7.5rem; }
-  /* Chi e' in testa ha anche la carta bordata d'ottone. */
+  /* Chi è in testa ha anche la carta bordata d'ottone. */
   .posa::before {
     content: '';
     position: absolute;
@@ -360,7 +360,7 @@
   .pieno { color: var(--rosso); }
   .chiude { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border: 2px solid var(--ottone-scuro); border-radius: 50%; }
 
-  /* Con tanti giocatori la colonna e' stretta: totale sotto ai punti. */
+  /* Con tanti giocatori la colonna è stretta: totale sotto ai punti. */
   .schermata:has(.giocatore:nth-child(5)) .cella { flex-direction: column; align-items: center; gap: 0; }
   .schermata:has(.giocatore:nth-child(5)) .cella b { font-size: 1.3rem; }
   .schermata:has(.giocatore:nth-child(5)) .chiude { width: 1.45rem; height: 1.45rem; }

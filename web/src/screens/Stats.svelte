@@ -26,7 +26,7 @@
   {:else}
     <section>
       <h2>Vittorie</h2>
-      <!-- Ogni carta e' una vittoria: la fila piu' lunga occupa tutta la larghezza, le altre in proporzione. -->
+      <!-- Ogni carta è una vittoria: la fila più lunga occupa tutta la larghezza, le altre in proporzione. -->
       <ol class="vittorie" style:--massimo={most}>
         {#each stats.players as p, row (p.key)}
           <li>

@@ -1,8 +1,8 @@
 import type { CardId } from './cards'
 
 /**
- * Quanto vale una mano di poker, da 5 a 7 carte: un numero solo, piu' alto = piu' forte.
- * Prima cifra (in base 16) il punto, poi le carte che decidono a parita' di punto.
+ * Quanto vale una mano di poker, da 5 a 7 carte: un numero solo, più alto = più forte.
+ * Prima cifra (in base 16) il punto, poi le carte che decidono a parità di punto.
  * Qui l'asso vale 12 e il due 0, al contrario di cards.ts.
  */
 export const Rank = { High: 0, Pair: 1, TwoPair: 2, Trips: 3, Straight: 4, Flush: 5, Full: 6, Quads: 7, StraightFlush: 8 } as const
@@ -10,12 +10,12 @@ export type Rank = (typeof Rank)[keyof typeof Rank]
 
 export const height = (card: CardId): number => (card + 12) % 13
 
-/** Per ognuno dei 8192 insiemi di valori: quanti sono, e fin dove arriva la scala piu' alta (-1 = niente scala). */
+/** Per ognuno dei 8192 insiemi di valori: quanti sono, e fin dove arriva la scala più alta (-1 = niente scala). */
 const COUNT = new Uint8Array(8192)
 const STRAIGHT = new Int8Array(8192).fill(-1)
 for (let mask = 1; mask < 8192; mask++) {
   COUNT[mask] = COUNT[mask >> 1]! + (mask & 1)
-  // L'asso vale anche 1: A-2-3-4-5 e' una scala al cinque.
+  // L'asso vale anche 1: A-2-3-4-5 è una scala al cinque.
   for (let top = 12; top >= 3; top--) {
     const run = top === 3 ? 0b1000000001111 : 0b11111 << (top - 4)
     if ((mask & run) === run) { STRAIGHT[mask] = top; break }
@@ -26,7 +26,7 @@ export const straightTop = (mask: number): number => STRAIGHT[mask]!
 const suits = new Uint16Array(4)
 const counts = new Uint8Array(13)
 
-/** Le `n` carte piu' alte di un insieme, una cifra ciascuna, allineate a sinistra su 5 cifre meno `used`. */
+/** Le `n` carte più alte di un insieme, una cifra ciascuna, allineate a sinistra su 5 cifre meno `used`. */
 function kickers(mask: number, n: number, used = 0): number {
   let value = 0
   let place = 4 - used

@@ -4,10 +4,10 @@ import { height, score, straightTop } from './poker'
 
 /**
  * Gli avversari. Non barano: decide() riceve solo quello che vedrebbe una persona a quel posto.
- * 1. Da come ha puntato ogni avversario stimano quali carte puo' avere (e quanto spesso).
+ * 1. Da come ha puntato ogni avversario stimano quali carte può avere (e quanto spesso).
  * 2. Provano centinaia di finali possibili contro quelle carte.
- * 3. Scelgono la mossa che in media rende piu' fiches, contando anche quanto spesso gli altri lasciano.
- * Quando due mosse si equivalgono variano, cosi' non si leggono come un libro.
+ * 3. Scelgono la mossa che in media rende più fiches, contando anche quanto spesso gli altri lasciano.
+ * Quando due mosse si equivalgono variano, così non si leggono come un libro.
  */
 export interface Style { /** Quante mani gioca. */ loose: number; /** Quanto volentieri rilancia e bluffa. */ bold: number }
 
@@ -40,7 +40,7 @@ const PREFLOP = new Float32Array(PAIRS)
   order.sort((x, y) => at[y]! - at[x]!).forEach((i, n) => { PREFLOP[i] = (n + 0.5) / PAIRS })
 }
 
-/** Come PREFLOP, ma con le carte in tavola: conta il punto gia' fatto, piu' qualcosa per i progetti. */
+/** Come PREFLOP, ma con le carte in tavola: conta il punto già fatto, più qualcosa per i progetti. */
 function strengths(board: readonly CardId[]): Float32Array {
   if (!board.length) return PREFLOP
   const value = new Float64Array(PAIRS)
@@ -83,26 +83,26 @@ function outs(a: CardId, b: CardId, board: readonly CardId[]): number {
   return count
 }
 
-// ---- Che carte puo' avere un avversario ----
+// ---- Che carte può avere un avversario ----
 const clamp = (x: number, low: number, high: number) => Math.min(high, Math.max(low, x))
-/** Una frequenza osservata, che pesa di piu' via via che si vedono piu' mani. */
+/** Una frequenza osservata, che pesa di più via via che si vedono più mani. */
 const observed = (times: number, chances: number, usual: number, trust = 10) => (times + usual * trust) / (chances + trust)
 
 /** Che parte delle mani si apre rilanciando, a seconda di quanti devono ancora parlare. */
 const OPENING = [0.6, 0.62, 0.46, 0.31, 0.23, 0.18]
 const opening = (behind: number, headsUp: boolean) => (headsUp ? 0.82 : OPENING[Math.min(behind, OPENING.length - 1)]!)
 
-/** Quanto spesso mette tutto prima del flop: si impara in poche mani, perche' e' il modo piu' semplice di fare paura. */
+/** Quanto spesso mette tutto prima del flop: si impara in poche mani, perché è il modo più semplice di fare paura. */
 const shoving = (s: Seat) => observed(s.habits.shoved, s.habits.hands, 0.05, 3)
 
-/** Che parte delle mani rilancerebbe cosi' prima del flop. */
+/** Che parte delle mani rilancerebbe così prima del flop. */
 function raisingShare(t: Tournament, seat: Seat, raises: number, behind: number, bigBlinds: number | null): number {
   const headsUp = t.seats.filter(isAlive).length === 2
   const usual = headsUp ? 0.45 : 0.2
   const habit = clamp(observed(seat.habits.raised, seat.habits.hands, usual, 8) / usual, 0.45, 4.5)
   let share = raises === 0 ? opening(behind, headsUp) * habit : raises === 1 ? 0.1 * habit ** 1.3 : 0.045 * habit ** 1.6
   if (bigBlinds !== null && bigBlinds <= 14) share = Math.max(share, (raises === 0 ? 0.32 : 0.16) * habit)
-  // Mettere tutto quando si hanno tante fiches non e' un'apertura come le altre.
+  // Mettere tutto quando si hanno tante fiches non è un'apertura come le altre.
   if (bigBlinds !== null && bigBlinds > 25) share = clamp(shoving(seat) * 1.1, 0.05, 1)
   return clamp(share, 0.025, 1)
 }
@@ -213,11 +213,11 @@ function expected(t: Tournament, me: number, trials: Trials, total: number, fold
   const inTrial = new Set(trials.rivals.map((r) => r.seat))
   const paid = trials.rivals.map((r) => t.seats[r.seat]!.paid)
   const reach = trials.rivals.map((r) => Math.max(t.seats[r.seat]!.paid, Math.min(total, t.seats[r.seat]!.paid + t.seats[r.seat]!.chips)))
-  // Le fiches gia' lasciate nel piatto da chi non c'e' piu'.
+  // Le fiches già lasciate nel piatto da chi non c'è più.
   const loose = t.seats.filter((_, i) => i !== me && !inTrial.has(i)).map((s) => Math.min(s.paid, total))
   let sum = 0
   for (let k = 0; k < trials.count; k++) {
-    // Chi mi batte si prende la parte fino a quanto ha messo; il resto e' mio.
+    // Chi mi batte si prende la parte fino a quanto ha messo; il resto è mio.
     let beaten = 0
     let ties = 1
     let called = false
@@ -246,7 +246,7 @@ export function decide(view: Tournament, style: Style, random: () => number = Ma
   const [small, big] = blinds(view.hand)
   const rivals = view.seats.map((_, i) => i).filter((i) => i !== me && isAlive(view.seats[i]!) && !view.seats[i]!.folded)
   const deepest = Math.max(...rivals.map((i) => view.seats[i]!.chips + view.seats[i]!.bet))
-  /** Le fiches che contano davvero: di piu' non se ne possono perdere. */
+  /** Le fiches che contano davvero: di più non se ne possono perdere. */
   const effective = Math.min(seat.chips + seat.bet, deepest)
   const headsUp = view.seats.filter(isAlive).length === 2
   const raises = view.log.filter((p) => p.street === 0 && p.kind === 'raise')
@@ -306,7 +306,7 @@ export function decide(view: Tournament, style: Style, random: () => number = Ma
     return rival.chips > 0 && !rival.acted && rival.bet < view.toMatch ? (view.street === 0 ? 0.8 : 0.55) : 0
   })
   // Pazienza: con tante fiches davanti non si rischia tutto per un vantaggio piccolo. Contro chi mette
-  // tutto a ogni mano l'occasione buona arriva presto, quindi si aspetta ancora di piu'.
+  // tutto a ogni mano l'occasione buona arriva presto, quindi si aspetta ancora di più.
   const patience = (0.07 + 0.13 * wild) * clamp((effective / big - 8) / 25, 0, 1)
   const risk = can.call > effective * 0.4 ? can.call * patience : 0
   choices.push({ action: { type: 'call' }, worth: expected(view, me, trials, seat.paid + can.call, waiting, closing ? 1 : keep) - risk })
@@ -332,7 +332,7 @@ export function decide(view: Tournament, style: Style, random: () => number = Ma
   return choices.find((_, i) => (pick -= odds[i]!) < 0)?.action ?? choices[0]!.action
 }
 
-/** Nei prossimi giri parlera' per ultimo tra chi e' rimasto? */
+/** Nei prossimi giri parlerà per ultimo tra chi è rimasto? */
 function lastToSpeak(t: Tournament, me: number): boolean {
   const n = t.seats.length
   const turn = (seat: number) => (seat - t.dealer - 1 + 2 * n) % n

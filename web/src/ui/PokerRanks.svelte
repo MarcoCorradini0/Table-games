@@ -2,7 +2,7 @@
   import type { CardId } from '../game/cards'
   import PlayingCard from './PlayingCard.svelte'
 
-  /** Cosa batte cosa, dalla mano piu' forte. Semi: 0 picche, 1 cuori, 2 fiori, 3 quadri; asso 0, re 12. */
+  /** Cosa batte cosa, dalla mano più forte. Semi: 0 picche, 1 cuori, 2 fiori, 3 quadri; asso 0, re 12. */
   const c = (suit: number, ...ranks: number[]): CardId[] => ranks.map((r) => suit * 13 + r)
   const HANDS: [name: string, cards: CardId[]][] = [
     ['Scala reale', c(1, 9, 10, 11, 12, 0)],

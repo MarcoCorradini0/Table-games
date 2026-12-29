@@ -7,7 +7,7 @@
   import { shuffled, type CardId } from '../game/cards'
   import {
     act, advance, blinds, finished, handsToRise, isAlive, isOver, isShowdown, nextHand, options, potOf, sitDown, START_CHIPS,
-    type Action, type Tournament,
+    type Action,
   } from '../game/holdem'
   import { bestFive, describe, score } from '../game/poker'
   import { loadPoker, savePoker, type SavedPoker } from '../storage'
@@ -36,9 +36,9 @@
   let sheet = $state<'regole' | 'lascia' | null>(null)
   /** Le puntate stanno scivolando nel piatto. */
   let collecting = $state(false)
-  /** Quante carte in tavola sono gia' girate. */
+  /** Quante carte in tavola sono già girate. */
   let turned = $state(found.table?.board.length ?? 0)
-  /** Si mostra il risultato: un attimo dopo che la mano e' finita, per godersi le carte. */
+  /** Si mostra il risultato: un attimo dopo che la mano è finita, per godersi le carte. */
   let settled = $state(Boolean(found.table?.result))
   let thinking = $state<number | null>(null)
   let skipping = $state(false)
@@ -59,7 +59,7 @@
     app.saveFailed = !savePoker(saved)
   }
 
-  // ---- La mano va avanti da sola finche' non tocca a me ----
+  // ---- La mano va avanti da sola finché non tocca a me ----
   let run = 0
   const wait = (ms: number) => new Promise((done) => setTimeout(done, skipping ? 0 : me?.folded ? ms * 0.45 : ms))
 
@@ -145,7 +145,7 @@
 
   // ---- Quanto puntare ----
   const step = $derived(table ? blinds(table.hand)[0] : 1)
-  /** Lo scivolo va di uno in uno: qui si arrotonda, e in fondo e' sempre "tutto". */
+  /** Lo scivolo va di uno in uno: qui si arrotonda, e in fondo è sempre "tutto". */
   const rounded = (value: number) => (value >= can!.max - step / 2 ? can!.max : Math.max(can!.min, Math.round(value / step) * step))
   const amount = $derived(can ? rounded(wanted) : 0)
   const presets = $derived.by(() => {
@@ -217,7 +217,7 @@
     return cards
   })
 
-  /** Le carte arrivano dal centro del tavolo e, se si lasciano, tornano li'. */
+  /** Le carte arrivano dal centro del tavolo e, se si lasciano, tornano lì. */
   function slide(_: Element, { from, delay = 0, leaving = false }: { from: Laid; delay?: number; leaving?: boolean }) {
     const [dx, dy] = [layout.center - from.x - from.w / 2, layout.pot.y - from.y]
     return {

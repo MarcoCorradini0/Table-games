@@ -1,6 +1,6 @@
 # Sviluppo in locale senza installare niente su Windows: Node gira solo nel container.
-#   docker compose up            -> http://localhost:5180 (si aggiorna mentre modifichi)
-#   docker compose run --rm web npm test
+# docker compose up -> http://localhost:5180 (si aggiorna mentre modifichi)
+# docker compose run --rm web npm test
 name: segnapunti
 services:
   web:

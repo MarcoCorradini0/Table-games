@@ -15,7 +15,7 @@
   interface Props { match: Match; state: MatchState; onrematch: () => void; onhome: () => void; onclose: () => void }
   let { match, state: end, onrematch, onhome, onclose }: Props = $props()
 
-  // La carta di chi vince arriva coperta e si gira: e' il momento della festa.
+  // La carta di chi vince arriva coperta e si gira: è il momento della festa.
   let revealed = $state(false)
   onMount(() => {
     const timer = setTimeout(() => { revealed = true }, 550)

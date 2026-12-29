@@ -2,7 +2,7 @@ import { isRed, rank, shuffled, suitIndex, type CardId } from './cards'
 import { DRAW, FOUNDATION, isWon, start, WASTE, type Draw, type Move, type Table } from './klondike'
 
 /**
- * Cerca una strada fino alla vittoria conoscendo anche le carte coperte. Prova prima le posizioni piu'
+ * Cerca una strada fino alla vittoria conoscendo anche le carte coperte. Prova prima le posizioni più
  * promettenti e si ferma dopo `limit` posizioni: null vuol dire "non l'ho trovata", non "non esiste".
  */
 export function solve(table: Table, limit: number): Move[] | null {
@@ -29,7 +29,7 @@ export function solve(table: Table, limit: number): Move[] | null {
   return null
 }
 
-/** Mescola finche' non esce una partita che si puo' vincere. */
+/** Mescola finché non esce una partita che si può vincere. */
 export function winnableDeal(draw: Draw, limit = 3000): CardId[] {
   for (;;) {
     const deal = shuffled()
@@ -37,7 +37,7 @@ export function winnableDeal(draw: Draw, limit = 3000): CardId[] {
   }
 }
 
-/** Scarti e mazzo diventano una fila sola (talon): `at` dice quante ne sono gia' uscite. */
+/** Scarti e mazzo diventano una fila sola (talon): `at` dice quante ne sono già uscite. */
 interface Node {
   cards: readonly (readonly CardId[])[]
   down: readonly number[]
@@ -68,7 +68,7 @@ const stacks = (card: CardId, on: CardId | undefined) =>
 function successors(n: Node, draw: Draw): Node[] {
   const result: Node[] = []
   const goesUp = (card: CardId | undefined) => card !== undefined && n.up[suitIndex(card)] === rank(card)
-  /** Mandarla su non puo' far danno: in colonna non servirebbe piu' a niente. */
+  /** Mandarla su non può far danno: in colonna non servirebbe più a niente. */
   const isSafe = (card: CardId) => {
     const other = isRed(card) ? [0, 2] : [1, 3]
     return other.every((s) => n.up[s]! >= rank(card) - 1)
@@ -109,7 +109,7 @@ function successors(n: Node, draw: Draw): Node[] {
     const source = n.cards[from]!
     const run = source.length - n.down[from]!
     for (let count = run; count >= 1; count--) {
-      // Spezzare una scala serve solo se la carta che resta scoperta puo' andare su.
+      // Spezzare una scala serve solo se la carta che resta scoperta può andare su.
       if (count < run && !goesUp(source[source.length - count - 1])) continue
       const first = source[source.length - count]!
       for (let to = 0; to < 7; to++) {
@@ -161,7 +161,7 @@ function node(parent: Node, state: Pick<Node, 'cards' | 'down' | 'up' | 'talon' 
   return { ...state, parent, moves, steps, score }
 }
 
-/** Coda con davanti sempre la posizione col punteggio piu' basso. */
+/** Coda con davanti sempre la posizione col punteggio più basso. */
 class Heap {
   #items: Node[] = []
 

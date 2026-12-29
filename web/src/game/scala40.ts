@@ -2,7 +2,7 @@ import type {
   GameEvent, HandEvent, HandScore, Match, PlayerId, Rules, Status,
 } from './types'
 
-/** Oltre questo valore in una mano e' di sicuro un errore di battitura. */
+/** Oltre questo valore in una mano è di sicuro un errore di battitura. */
 export const MAX_HAND_POINTS = 200
 export const MIN_PLAYERS = 2
 export const MAX_PLAYERS = 6
@@ -14,7 +14,7 @@ export interface MatchState {
   totals: Record<PlayerId, number>
   status: Record<PlayerId, Status>
   reentries: Record<PlayerId, number>
-  /** In quale mano e' uscito per l'ultima volta (serve per la classifica). */
+  /** In quale mano è uscito per l'ultima volta (serve per la classifica). */
   exitHand: Record<PlayerId, number>
   handsPlayed: number
   lastDealer: PlayerId | null
@@ -40,7 +40,7 @@ const withStatus = (match: Setup, state: MatchState, status: Status): PlayerId[]
   match.players.filter((p) => state.status[p.id] === status).map((p) => p.id)
 
 export const activePlayers = (match: Setup, state: MatchState) => withStatus(match, state, 'in')
-/** Usciti che devono ancora dire se rientrano: finche' ce ne sono non si segna un'altra mano. */
+/** Usciti che devono ancora dire se rientrano: finché ce ne sono non si segna un'altra mano. */
 export const pendingPlayers = (match: Setup, state: MatchState) => withStatus(match, state, 'deciding')
 
 function nextActive(match: Setup, state: MatchState, from: PlayerId): PlayerId {
@@ -52,7 +52,7 @@ function nextActive(match: Setup, state: MatchState, from: PlayerId): PlayerId {
   return from
 }
 
-/** Chi da' le carte e chi inizia nella prossima mano. Chi e' fuori viene saltato. */
+/** Chi dà le carte e chi inizia nella prossima mano. Chi è fuori viene saltato. */
 export function turn(match: Setup, state: MatchState): { dealer: PlayerId; starter: PlayerId } {
   const dealer = state.lastDealer === null
     ? match.firstDealer
@@ -76,7 +76,7 @@ export function checkReentryPoints(points: number, rules: Rules): string | null 
 }
 
 /** Applica un evento. Se non rispetta le regole lancia RuleError e lo stato resta com'era. */
-export function apply(match: Setup, state: MatchState, event: GameEvent): MatchState {
+function apply(match: Setup, state: MatchState, event: GameEvent): MatchState {
   if (state.winner !== null) throw new RuleError('La partita è finita')
   switch (event.type) {
     case 'hand': return applyHand(match, state, event)
@@ -133,7 +133,7 @@ function applyHand(match: Setup, state: MatchState, hand: HandEvent): MatchState
     }
   }
 
-  // Rimasto uno solo sotto il limite: ha vinto, e gli altri non possono piu' rientrare.
+  // Rimasto uno solo sotto il limite: ha vinto, e gli altri non possono più rientrare.
   const survivors = activePlayers(match, next)
   if (survivors.length === 1) {
     next.winner = survivors[0]!
@@ -166,13 +166,13 @@ export const undoLast = (match: Match): Match => ({ ...match, events: match.even
 
 export interface Correction {
   match: Match
-  /** Mani successive che non tornano piu' (e' cambiato chi era in gioco) e vanno risegnate. */
+  /** Mani successive che non tornano più (è cambiato chi era in gioco) e vanno risegnate. */
   lostHands: number
 }
 
 /**
- * Corregge una mano gia' segnata e rigioca tutto quello che viene dopo.
- * Rientri e rinunce che non servono piu' vengono tolti; alla prima mano che non torna ci si ferma.
+ * Corregge una mano già segnata e rigioca tutto quello che viene dopo.
+ * Rientri e rinunce che non servono più vengono tolti; alla prima mano che non torna ci si ferma.
  */
 export function correctHand(match: Match, corrected: HandEvent): Correction {
   const index = match.events.findIndex((e) => e.id === corrected.id && e.type === 'hand')
@@ -199,7 +199,7 @@ export function correctHand(match: Match, corrected: HandEvent): Correction {
   return { match: { ...match, events }, lostHands }
 }
 
-/** Chi e' in vantaggio: ha meno punti tra chi e' in gioco. Piu' di uno se sono pari, nessuno prima di iniziare. */
+/** Chi è in vantaggio: ha meno punti tra chi è in gioco. Più di uno se sono pari, nessuno prima di iniziare. */
 export function leaders(match: Setup, state: MatchState): PlayerId[] {
   if (state.handsPlayed === 0) return []
   const active = activePlayers(match, state)
@@ -207,13 +207,13 @@ export function leaders(match: Setup, state: MatchState): PlayerId[] {
   return active.filter((id) => state.totals[id] === best)
 }
 
-/** Negativo se a arriva davanti a b: conta chi e' uscito piu' tardi, poi chi ha meno punti. 0 = pari. */
+/** Negativo se il primo arriva davanti al secondo: conta chi è uscito più tardi, poi chi ha meno punti. 0 = pari. */
 export function compareRank(state: MatchState, a: PlayerId, b: PlayerId): number {
   const exit = (id: PlayerId) => (state.status[id] === 'in' ? Infinity : state.exitHand[id] ?? 0)
   const [ea, eb] = [exit(a), exit(b)]
   return ea !== eb ? (eb > ea ? 1 : -1) : state.totals[a]! - state.totals[b]!
 }
 
-/** Dal vincitore in giu'. */
+/** Dal vincitore in giù. */
 export const standings = (match: Match, state: MatchState): PlayerId[] =>
   match.players.map((p) => p.id).sort((a, b) => compareRank(state, a, b))

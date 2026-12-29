@@ -12,7 +12,7 @@
     match: Match
     /** Com'era la partita prima di questa mano. */
     before: MatchState
-    /** Presente quando si corregge una mano gia' segnata. */
+    /** Presente quando si corregge una mano già segnata. */
     existing?: HandEvent | undefined
     onsave: (hand: HandEvent) => void
     onclose: () => void

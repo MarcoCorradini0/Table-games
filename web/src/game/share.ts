@@ -4,8 +4,8 @@ import type { GameEvent, HandScore, Match } from './types'
 
 /**
  * Il formato con cui le partite escono dal telefono: tutte dentro un link, una o cento che siano.
- * Lo stesso testo potra' riempire un database.
- * Quello che arriva da fuori puo' essere rovinato o scritto apposta per far danni: si accettano
+ * Lo stesso testo potrà riempire un database.
+ * Quello che arriva da fuori può essere rovinato o scritto apposta per far danni: si accettano
  * solo numeri e nomi nei limiti, e la partita viene rigiocata con le regole prima di tenerla.
  */
 export class ShareError extends Error {}
@@ -132,20 +132,22 @@ export async function toCode(matches: readonly Match[]): Promise<string> {
 
 export async function fromCode(code: string): Promise<Match[]> {
   if (code.length > MAX_LINK) throw new ShareError('troppo grande')
-  try {
-    const bytes = Uint8Array.from(atob(code.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0))
-    const json = await pipe(bytes, new DecompressionStream('deflate-raw'), MAX_UNPACKED)
-    const matches = list(JSON.parse(new TextDecoder().decode(json)), MAX_MATCHES).map(unpack)
-    if (matches.length === 0) throw new ShareError('nessuna partita')
-    return matches
-  } catch (error) {
+  const matches = await decode(code).catch((error: unknown) => {
     throw error instanceof ShareError ? error : new ShareError('link rovinato')
-  }
+  })
+  if (matches.length === 0) throw new ShareError('nessuna partita')
+  return matches
+}
+
+async function decode(code: string): Promise<Match[]> {
+  const bytes = Uint8Array.from(atob(code.replaceAll('-', '+').replaceAll('_', '/')), (c) => c.charCodeAt(0))
+  const json = await pipe(bytes, new DecompressionStream('deflate-raw'), MAX_UNPACKED)
+  return list(JSON.parse(new TextDecoder().decode(json)), MAX_MATCHES).map(unpack)
 }
 
 export interface Merged { matches: Match[]; added: number; updated: number }
 
-/** Unisce senza perdere niente: le nuove si aggiungono, delle doppie resta quella con piu' mani segnate. */
+/** Unisce senza perdere niente: le nuove si aggiungono, delle doppie resta quella con più mani segnate. */
 export function merge(mine: readonly Match[], incoming: readonly Match[]): Merged {
   const byId = new Map(mine.map((m) => [m.id, m]))
   let added = 0

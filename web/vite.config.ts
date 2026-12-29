@@ -3,7 +3,7 @@ import type { Plugin } from 'vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 
-/** Solo nella versione pubblicata: la pagina puo' caricare soltanto file nostri. */
+/** Solo nella versione pubblicata: la pagina può caricare soltanto file nostri. */
 const csp: Plugin = {
   name: 'csp',
   apply: 'build',
@@ -56,7 +56,7 @@ export default defineConfig({
       },
     }),
   ],
-  // In Docker su Windows le modifiche ai file si vedono solo controllando a intervalli.
+  // In Docker su Windows le modifiche si vedono solo controllando a intervalli.
   server: { watch: { usePolling: true, interval: 300 } },
   test: { include: ['src/**/*.test.ts'] },
 })

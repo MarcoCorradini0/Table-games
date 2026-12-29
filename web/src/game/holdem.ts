@@ -3,7 +3,7 @@ import { score } from './poker'
 
 /**
  * Un torneo di Texas Hold'em senza limite: fiches finte, bui che crescono, vince chi resta con tutte.
- * Il posto 0 e' chi gioca col telefono. Lo stato e' un oggetto semplice: si salva cosi' com'e'.
+ * Il posto 0 è chi gioca col telefono. Lo stato è un oggetto semplice: si salva così com'è.
  */
 export const START_CHIPS = 1500
 const HANDS_PER_LEVEL = 8
@@ -15,8 +15,8 @@ export const blinds = (hand: number): readonly [small: number, big: number] =>
 export const handsToRise = (hand: number): number => HANDS_PER_LEVEL - ((hand - 1) % HANDS_PER_LEVEL)
 
 /** Come gioca di solito: lo vedono tutti al tavolo, e gli avversari ne tengono conto. */
-export interface Habits {
-  hands: number; /** Mani giocate di sua volonta' e rilanciate prima del flop. */ entered: number; raised: number
+interface Habits {
+  hands: number; /** Mani giocate di sua volontà e rilanciate prima del flop. */ entered: number; raised: number
   /** Mani in cui ha messo tutto prima del flop. */ shoved: number
   /** Volte che ha dovuto rispondere a una puntata, e quante ha lasciato. */ faced: number; folded: number
   /** Dopo il flop: volte che ha parlato, e quante ha puntato. */ spoke: number; bet: number
@@ -31,21 +31,21 @@ export interface Seat {
   paid: number
   cards: readonly CardId[]
   folded: boolean
-  /** Ha gia' parlato dopo l'ultimo rilancio pieno. */
+  /** Ha già parlato dopo l'ultimo rilancio pieno. */
   acted: boolean
-  /** A che posto e' arrivato, quando e' fuori dal torneo. */
+  /** A che posto è arrivato, quando è fuori dal torneo. */
   place: number | null
   habits: Habits
 }
 
 export type Action = { type: 'fold' } | { type: 'call' } | { type: 'raise'; to: number }
-export type Kind = 'fold' | 'check' | 'call' | 'raise'
+type Kind = 'fold' | 'check' | 'call' | 'raise'
 
-/** Una mossa gia' fatta: la sanno tutti. `size` e' il rilancio in proporzione al piatto. */
-export interface Played { seat: number; street: number; kind: Kind; amount: number; size: number; allIn: boolean; behind: number }
+/** Una mossa già fatta: la sanno tutti. `size` è il rilancio in proporzione al piatto. */
+interface Played { seat: number; street: number; kind: Kind; amount: number; size: number; allIn: boolean; behind: number }
 
-export interface Pot { amount: number; winners: number[] }
-export interface Result { pots: Pot[]; /** Le carte si vedono solo se si arriva a confrontarle. */ shown: boolean; won: number[] }
+interface Pot { amount: number; winners: number[] }
+interface Result { pots: Pot[]; /** Le carte si vedono solo se si arriva a confrontarle. */ shown: boolean; won: number[] }
 
 export interface Tournament {
   seats: readonly Seat[]
@@ -55,7 +55,7 @@ export interface Tournament {
   board: readonly CardId[]
   /** 0 prima del flop, 1 flop, 2 turn, 3 river. */
   street: number
-  /** A chi tocca; null quando il giro e' finito e si va avanti con advance(). */
+  /** A chi tocca; null quando il giro è finito e si va avanti con advance(). */
   turn: number | null
   toMatch: number
   lastRaise: number
@@ -85,11 +85,11 @@ export function sitDown(names: readonly string[], deck: readonly CardId[], deale
   return deal({ seats, dealer, hand: 0, deck, board: [], street: 0, turn: null, toMatch: 0, lastRaise: 0, log: [], result: null }, deck)
 }
 
-/** La mano successiva: chi e' senza fiches esce, il mazziere passa al prossimo. */
+/** La mano successiva: chi è senza fiches esce, il mazziere passa al prossimo. */
 export function nextHand(t: Tournament, deck: readonly CardId[]): Tournament {
   if (!t.result) throw new Error('la mano non è finita')
   const busted = t.seats.map((s, i) => ({ s, i })).filter(({ s }) => isAlive(s) && s.chips === 0)
-  // Fuori insieme: resta davanti chi aveva piu' fiches.
+  // Fuori insieme: resta davanti chi aveva più fiches.
   busted.sort((a, b) => b.s.paid - a.s.paid)
   const left = t.seats.filter((s) => isAlive(s) && s.chips > 0).length
   const seats = t.seats.map((s, i) => {
@@ -113,7 +113,7 @@ function deal(t: Tournament, deck: readonly CardId[]): Tournament {
     return ready
   })
   const [small, big] = blinds(hand)
-  // In due il buio piccolo e' il mazziere.
+  // In due il buio piccolo è il mazziere.
   const headsUp = seats.filter(isAlive).length === 2
   const smallSeat = headsUp ? t.dealer : after(seats, t.dealer, isAlive)!
   const bigSeat = after(seats, smallSeat, isAlive)!
@@ -127,17 +127,17 @@ function deal(t: Tournament, deck: readonly CardId[]): Tournament {
   return { ...table, turn: nextToAct(table, bigSeat) }
 }
 
-/** Chi deve ancora parlare; null se il giro di puntate e' finito. */
+/** Chi deve ancora parlare; null se il giro di puntate è finito. */
 function nextToAct(t: Tournament, from: number): number | null {
   const playing = t.seats.filter(inHand)
   if (playing.length < 2) return null
   const withChips = playing.filter((s) => s.chips > 0)
-  // Se gli altri hanno gia' messo tutto non c'e' piu' niente da decidere.
+  // Se gli altri hanno già messo tutto non c'è più niente da decidere.
   if (withChips.length === 1 && withChips[0]!.bet >= Math.max(...playing.filter((s) => s !== withChips[0]).map((s) => s.bet))) return null
   return after(t.seats, from, (s) => inHand(s) && s.chips > 0 && (!s.acted || s.bet < t.toMatch))
 }
 
-export interface Options { /** Quanto manca per vedere: 0 = si puo' restare gratis. */ call: number; canRaise: boolean; /** Rilancio minimo e massimo, come totale nel giro. */ min: number; max: number }
+interface Options { /** Quanto manca per vedere: 0 = si può restare gratis. */ call: number; canRaise: boolean; /** Rilancio minimo e massimo, come totale nel giro. */ min: number; max: number }
 
 export function options(t: Tournament): Options {
   const me = t.seats[t.turn!]!
@@ -145,7 +145,7 @@ export function options(t: Tournament): Options {
   const others = t.seats.some((s, i) => i !== t.turn && inHand(s) && s.chips > 0)
   return {
     call: Math.min(t.toMatch - me.bet, me.chips),
-    // Chi ha gia' parlato puo' rilanciare di nuovo solo dopo un rilancio pieno, non dopo un "tutto" piu' piccolo.
+    // Chi ha già parlato può rilanciare di nuovo solo dopo un rilancio pieno, non dopo un "tutto" più piccolo.
     canRaise: max > t.toMatch && others && !me.acted,
     min: Math.min(t.toMatch + t.lastRaise, max),
     max,
@@ -202,7 +202,7 @@ export function act(t: Tournament, action: Action): Tournament {
   return { ...table, turn: nextToAct(table, seat) }
 }
 
-/** Quando nessuno deve piu' parlare: gira le carte del giro dopo, oppure assegna il piatto. */
+/** Quando nessuno deve più parlare: gira le carte del giro dopo, oppure assegna il piatto. */
 export function advance(t: Tournament): Tournament {
   if (t.turn !== null || t.result) throw new Error('il giro non è finito')
   if (t.seats.filter(inHand).length === 1 || t.street === 3) return settle(t)
@@ -214,7 +214,7 @@ export function advance(t: Tournament): Tournament {
   return { ...table, turn: nextToAct(table, t.dealer) }
 }
 
-/** Nessuno puo' piu' puntare e mancano ancora carte: si scoprono le mani e si gira il resto. */
+/** Nessuno può più puntare e mancano ancora carte: si scoprono le mani e si gira il resto. */
 export const isShowdown = (t: Tournament): boolean =>
   t.result?.shown ?? (t.turn === null && t.seats.filter(inHand).length > 1 && t.seats.filter((s) => inHand(s) && s.chips > 0).length < 2)
 

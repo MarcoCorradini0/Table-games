@@ -5,7 +5,7 @@ export function confetti(canvas: HTMLCanvasElement): () => void {
   const ctx = canvas.getContext('2d')
   if (!ctx || matchMedia('(prefers-reduced-motion: reduce)').matches) return () => {}
 
-  // Si parte dal fotogramma successivo: qui la finestra che contiene il canvas non e' ancora
+  // Si parte dal fotogramma successivo: qui la finestra che contiene il canvas non è ancora
   // aperta e le misure sarebbero zero.
   let frame = requestAnimationFrame(() => {
     frame = rain(canvas, ctx, (next) => { frame = next })

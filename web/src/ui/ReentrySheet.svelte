@@ -18,7 +18,7 @@
 
   const nameOf = (id: PlayerId) => match.players.find((p) => p.id === id)!.name
   const problem = $derived(typed === '' ? 'vuoto' : checkReentryPoints(Number(typed), match.rules))
-  /** La regola piu' comune: si riparte dai punti di chi e' messo peggio tra chi e' in gioco. */
+  /** La regola più comune: si riparte dai punti di chi è messo peggio tra chi è in gioco. */
   const highest = $derived(activePlayers(match, now).reduce((a, b) => (now.totals[b]! > now.totals[a]! ? b : a)))
   const left = $derived(match.rules.maxReentries === null ? null : match.rules.maxReentries - now.reentries[player]!)
 

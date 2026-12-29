@@ -33,11 +33,11 @@ describe('il valore delle mani', () => {
     expect(score(five)).toBe(score(cards(text)))
   })
 
-  test('a parita di punto decidono le carte alte, poi si divide', () => {
+  test('a parità di punto decidono le carte alte, poi si divide', () => {
     expect(score(cards('Ap Ac Kf 9q 7p 3c 2f'))).toBeGreaterThan(score(cards('Aq Af Qp 9c 7q 3p 2c')))
     expect(score(cards('Kp Kc 7f 7q Ap 3c 2f'))).toBeGreaterThan(score(cards('Kq Kf 7p 7c Qp 3q 2c')))
     expect(score(cards('Kp Kc 7f 7q Ap 6c 6f'))).toBe(score(cards('Kq Kf 7p 7c Ac 3q 2c')))
-    // Fra non coppie il re-asso-due-tre-quattro non e' una scala.
+    // Fra non coppie il re-asso-due-tre-quattro non è una scala.
     expect(rankOf('Kp Ac 2f 3q 4p 9c 8f')).toBe(Rank.High)
   })
 })

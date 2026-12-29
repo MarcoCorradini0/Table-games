@@ -8,7 +8,7 @@ import type { Match } from './types'
 const names = ['Nicolò', 'Maria Antonietta', 'Sara']
 const full = (): Match => ({
   ...play(newMatch(names, { limit: 101, maxReentries: null }),
-    hand('Nicolò', { 'Maria Antonietta': 'no', Sara: 10 }), hand('Sara', { Nicolò: 7, 'Maria Antonietta': 20 }),
+    hand('Nicolò', { 'Maria Antonietta': 'no', Sara: 10 }), hand('Sara', { ['Nicolò']: 7, 'Maria Antonietta': 20 }),
     back('Maria Antonietta', 10), hand('Nicolò', { 'Maria Antonietta': 95, Sara: 12 }), stay('Maria Antonietta'),
     hand('Nicolò', { Sara: 'no' })),
   id: 'abc123', createdAt: Date.UTC(2026, 11, 29, 21),

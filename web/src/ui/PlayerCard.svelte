@@ -9,7 +9,7 @@
   interface Props { suit: Suit; total: number; limit: number; faceDown?: boolean }
   let { suit, total, limit, faceDown = false }: Props = $props()
 
-  // Il totale scorre fino al nuovo valore, cosi' si vede chi ha preso quanto.
+  // Il totale scorre fino al nuovo valore, così si vede chi ha preso quanto.
   const shown = new Tween(untrack(() => total), { easing: cubicOut })
   $effect(() => {
     void shown.set(total, { duration: prefersReducedMotion.current ? 0 : 700 })

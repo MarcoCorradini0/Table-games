@@ -4,14 +4,14 @@ import { isWon, noGames, replay, type Draw, type Game, type Tally } from './game
 import { currentState } from './game/scala40'
 import type { Match } from './game/types'
 
-// Il vecchio nome dell'app: non va cambiato, o le partite gia' salvate non si trovano piu'.
+// Il vecchio nome dell'app: non va cambiato, o le partite già salvate non si trovano più.
 const KEY = 'segnapunti'
 const BACKUP_KEY = 'segnapunti-illeggibile'
 
 export interface Saved {
   version: 1
   matches: Match[]
-  /** Nomi gia' usati, dal piu' recente. */
+  /** Nomi già usati, dal più recente. */
   names: string[]
   limit: number
   maxReentries: number | null
@@ -35,15 +35,15 @@ export function load(): Saved {
     raw = localStorage.getItem(KEY)
     if (raw === null) return empty()
     const data = JSON.parse(raw) as Saved
-    if (data.version !== 1 || !Array.isArray(data.matches)) throw new Error('formato sconosciuto')
-    const matches = data.matches.filter(isPlayable)
-    if (matches.length < data.matches.length) localStorage.setItem(BACKUP_KEY, raw)
-    return { ...empty(), ...data, matches }
-  } catch {
-    // Non buttiamo via niente: una copia resta sul telefono e si riparte da vuoto.
-    try { if (raw !== null) localStorage.setItem(BACKUP_KEY, raw) } catch { /* memoria non disponibile */ }
-    return empty()
-  }
+    if (data.version === 1 && Array.isArray(data.matches)) {
+      const matches = data.matches.filter(isPlayable)
+      if (matches.length < data.matches.length) localStorage.setItem(BACKUP_KEY, raw)
+      return { ...empty(), ...data, matches }
+    }
+  } catch { /* testo rovinato o memoria non disponibile: si continua qui sotto */ }
+  // Non buttiamo via niente: una copia resta sul telefono e si riparte da vuoto.
+  try { if (raw !== null) localStorage.setItem(BACKUP_KEY, raw) } catch { /* memoria non disponibile */ }
+  return empty()
 }
 
 /** false = il telefono non sta salvando (memoria piena o navigazione privata). */
@@ -75,7 +75,7 @@ export function loadSolitaire(): SavedSolitaire {
     const data = JSON.parse(localStorage.getItem(SOLITAIRE_KEY) ?? 'null') as SavedSolitaire | null
     if (data?.version !== 1) return fresh
     const saved = { ...fresh, ...data }
-    // Una partita finita o illeggibile non si riprende: i numeri pero' restano.
+    // Una partita finita o illeggibile non si riprende: i numeri però restano.
     try { if (saved.game && isWon(replay(saved.game))) saved.game = null } catch { saved.game = null }
     return saved
   } catch {

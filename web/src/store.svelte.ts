@@ -2,18 +2,18 @@ import { merge, type Merged } from './game/share'
 import type { Match } from './game/types'
 import { load, onExternalChange, save, type Saved } from './storage'
 
-/** randomUUID esiste solo su https: getRandomValues c'e' sempre. */
+/** randomUUID esiste solo su https: getRandomValues c'è sempre. */
 export const newId = (): string =>
   Array.from(crypto.getRandomValues(new Uint8Array(12)), (b) => b.toString(16).padStart(2, '0')).join('')
 
-/** Chrome su Android lo manda quando l'app si puo' installare. Non e' ancora nei tipi del browser. */
+/** Chrome su Android lo manda quando l'app si può installare. Non è ancora nei tipi del browser. */
 interface InstallPromptEvent extends Event { prompt(): Promise<unknown> }
 
 class AppStore {
   saved = $state.raw<Saved>(load())
   route = $state(location.hash.slice(1) || '/')
   saveFailed = $state(false)
-  /** Presente quando c'e' una versione nuova gia' scaricata, pronta da attivare. */
+  /** Presente quando c'è una versione nuova già scaricata, pronta da attivare. */
   applyUpdate = $state<(() => void) | null>(null)
   /** Presente quando il telefono permette di installare l'app. */
   installPrompt = $state.raw<InstallPromptEvent | null>(null)
@@ -28,7 +28,7 @@ class AppStore {
     addEventListener('appinstalled', () => { this.installPrompt = null })
   }
 
-  /** L'invito vale una volta sola: se si rifiuta, sara' il browser a riproporlo. */
+  /** L'invito vale una volta sola: se si rifiuta, sarà il browser a riproporlo. */
   install(): void {
     void this.installPrompt?.prompt()
     this.installPrompt = null

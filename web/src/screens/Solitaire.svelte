@@ -41,7 +41,7 @@
   let sheet = $state<'nuova' | 'vinta' | null>(null)
   let celebrating = $state(false)
   let record = $state(false)
-  /** La strada trovata dall'ultimo suggerimento: finche' la si segue non serve cercarne un'altra. */
+  /** La strada trovata dall'ultimo suggerimento: finché la si segue non serve cercarne un'altra. */
   let plan: readonly Move[] = []
   let chosen = $state<Draw>(found.draw)
 
@@ -176,7 +176,7 @@
     message = ''
     seconds = game.seconds
     update({ game, draw: game.draw })
-    // Un attimo col mazzo fermo, cosi' il browser disegna la partenza prima dell'arrivo.
+    // Un attimo col mazzo fermo, così il browser disegna la partenza prima dell'arrivo.
     await tick()
     await wait(40)
     const order = Array.from({ length: 7 }, (_, row) => table!.columns.slice(row).map((c) => c.cards[row]!)).flat()
@@ -240,7 +240,7 @@
     return null
   }
 
-  /** Conta dove la carta arriva, non dove si vede ora: cosi' si puo' giocare veloci, mentre e' ancora in volo. */
+  /** Conta dove la carta arriva, non dove si vede ora: così si può giocare veloci, mentre è ancora in volo. */
   function under(e: PointerEvent): { from: number; count: number } | null {
     const box = board!.getBoundingClientRect()
     const [x, y] = [e.clientX - box.left, e.clientY - box.top]
@@ -297,7 +297,7 @@
     dragged = new Set()
   }
 
-  /** Il mucchio valido piu' coperto dalla carta: non serve essere precisi. */
+  /** Il mucchio valido più coperto dalla carta: non serve essere precisi. */
   function dropTarget(from: number, cards: readonly CardId[], dx: number, dy: number): number | null {
     const [cx, cy] = [places[cards[0]!]!.x + dx, places[cards[0]!]!.y + dy]
     let best: number | null = null
@@ -305,7 +305,7 @@
     for (let to = 0; to < WASTE; to++) {
       if (to === from || !fits(table!, cards, to)) continue
       const spot = landing(to)
-      // Un asso si puo' lasciare su uno qualunque dei quattro posti in cima.
+      // Un asso si può lasciare su uno qualunque dei quattro posti in cima.
       const [left, right] = to < FOUNDATION ? [spot.x, spot.x + size.w] : [columnX(3), columnX(6) + size.w]
       const top = to < FOUNDATION ? columnY : 0
       const wide = Math.min(cx + size.w, right) - Math.max(cx, left)

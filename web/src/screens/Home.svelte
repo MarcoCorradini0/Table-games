@@ -98,7 +98,7 @@
 </main>
 
 <style>
-  /* Alta quanto lo schermo, mai di piu': la pagina non scorre e i comandi in fondo si vedono sempre.
+  /* Alta quanto lo schermo, mai di più: la pagina non scorre e i comandi in fondo si vedono sempre.
      Le carte si rimpiccioliscono sugli schermi bassi; se le partite sono tante scorre solo l'elenco. */
   main {
     --c: clamp(4rem, 15dvh, 7.5rem);

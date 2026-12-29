@@ -10,7 +10,7 @@ import { app } from './store.svelte'
 
 const update = registerSW({
   onNeedRefresh: () => { app.applyUpdate = () => void update(true) },
-  // Un'app installata puo' restare aperta per giorni: ogni volta che si torna li' cerca la versione nuova.
+  // Un'app installata può restare aperta per giorni: ogni volta che si torna lì cerca la versione nuova.
   onRegisteredSW: (_, registration) => {
     document.addEventListener('visibilitychange', () => {
       if (document.visibilityState === 'visible') registration?.update().catch(() => { /* senza rete: la prossima volta */ })
