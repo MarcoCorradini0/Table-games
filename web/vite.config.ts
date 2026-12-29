@@ -40,7 +40,7 @@ export default defineConfig({
         id: './',
         name: 'Scaletta',
         short_name: 'Scaletta',
-        description: 'Il segnapunti di famiglia per Scala 40, e il solitario per quando si è da soli.',
+        description: 'Il segnapunti di famiglia per Scala 40, con solitario e poker per quando si è da soli.',
         lang: 'it',
         start_url: './',
         scope: './',

@@ -5,6 +5,7 @@
   import MatchScreen from './screens/MatchScreen.svelte'
   import NewMatch from './screens/NewMatch.svelte'
   import PlayerStats from './screens/PlayerStats.svelte'
+  import Poker from './screens/Poker.svelte'
   import Receive from './screens/Receive.svelte'
   import Solitaire from './screens/Solitaire.svelte'
   import Stats from './screens/Stats.svelte'
@@ -43,6 +44,8 @@
   <Receive code={received} />
 {:else if app.route === '/solitario'}
   <Solitaire />
+{:else if app.route === '/poker'}
+  <Poker />
 {:else if app.route === '/scambio'}
   <Exchange />
 {:else if playerKey}

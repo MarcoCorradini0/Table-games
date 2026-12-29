@@ -11,7 +11,9 @@
   import { loadSolitaire, saveSolitaire, type SavedSolitaire } from '../storage'
   import { cascade } from '../ui/cascade'
   import { clock, percent, plural } from '../ui/format'
+  import Choice from '../ui/Choice.svelte'
   import Icon from '../ui/Icon.svelte'
+  import Numbers from '../ui/Numbers.svelte'
   import Pip from '../ui/Pip.svelte'
   import PlayingCard from '../ui/PlayingCard.svelte'
   import Sheet from '../ui/Sheet.svelte'
@@ -348,13 +350,13 @@
 
 {#snippet numbers(draw: Draw)}
   {const t = $derived(saved.tallies[draw])}
-  <dl>
-    <div><dt>Vittorie</dt><dd>{t.won} su {t.played}</dd></div>
-    <div><dt>Percentuale</dt><dd>{percent(t.won, t.played)}</dd></div>
-    <div><dt>Vinte di fila</dt><dd>{t.streak}</dd></div>
-    <div><dt>Record di fila</dt><dd>{t.bestStreak}</dd></div>
-    <div><dt>Tempo migliore</dt><dd>{t.bestSeconds === null ? '–' : clock(t.bestSeconds)}</dd></div>
-  </dl>
+  <Numbers rows={[
+    ['Vittorie', `${t.won} su ${t.played}`],
+    ['Percentuale', percent(t.won, t.played)],
+    ['Vinte di fila', t.streak],
+    ['Record di fila', t.bestStreak],
+    ['Tempo migliore', t.bestSeconds === null ? '–' : clock(t.bestSeconds)],
+  ]} />
 {/snippet}
 
 <main>
@@ -432,12 +434,12 @@
 {#if sheet === 'nuova'}
   <Sheet label="Nuova partita" onclose={() => (sheet = null)}>
     <h2>Nuova partita</h2>
-    <fieldset>
-      <legend>Quante carte peschi alla volta</legend>
-      {#each [[1, 'Una', 'Più tranquilla'], [3, 'Tre', 'Più difficile']] as const as [value, name, note] (value)}
-        <label><input type="radio" name="pesca" {value} bind:group={chosen} /><strong>{name}</strong><span>{note}</span></label>
-      {/each}
-    </fieldset>
+    <Choice
+      legend="Quante carte peschi alla volta"
+      name="pesca"
+      options={[{ value: 1, title: 'Una', note: 'Più tranquilla' }, { value: 3, title: 'Tre', note: 'Più difficile' }]}
+      bind:value={chosen}
+    />
     {@render numbers(chosen)}
     <button class="principale" onclick={() => newGame(chosen)}>Distribuisci</button>
     <p class="nota">
@@ -534,25 +536,6 @@
   canvas { position: fixed; inset: 0; z-index: 10; width: 100%; height: 100%; }
 
   h2 { font-size: 1.6rem; }
-  fieldset { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin: 0.75rem 0 0; padding: 0; border: 0; }
-  legend { padding: 0; margin-bottom: 0.4rem; }
-  label {
-    display: grid;
-    padding: 0.7rem 0.9rem;
-    border: 2px solid rgb(22 38 31 / 0.25);
-    border-radius: 0.75rem;
-    cursor: pointer;
-  }
-  label strong { font: 650 1.35rem/1.1 var(--indice); }
-  label span { color: var(--inchiostro-tenue); font-size: 1rem; }
-  label:has(:checked) { border-color: var(--panno); background: var(--carta); }
-  label:has(:focus-visible) { outline: 3px solid var(--ottone); outline-offset: 2px; }
-  label input { position: absolute; opacity: 0; }
-
-  dl { margin: 1rem 0 1.25rem; }
-  dl div { display: flex; justify-content: space-between; padding: 0.3rem 0; }
-  dl div + div { border-top: 1px solid rgb(22 38 31 / 0.14); }
-  dd { margin: 0; font-weight: 700; }
   .nota { margin-top: 0.8rem; color: var(--inchiostro-tenue); font-size: 1rem; text-align: center; }
   .principale + .discreto, .nota + .discreto { display: block; margin: 0.6rem auto 0; font-weight: 500; }
 </style>

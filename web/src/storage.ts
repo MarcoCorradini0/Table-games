@@ -1,3 +1,5 @@
+import type { Style } from './game/bot'
+import { noTournaments, type PokerTally, type Tournament } from './game/holdem'
 import { isWon, noGames, replay, type Draw, type Game, type Tally } from './game/klondike'
 import { currentState } from './game/scala40'
 import type { Match } from './game/types'
@@ -45,9 +47,11 @@ export function load(): Saved {
 }
 
 /** false = il telefono non sta salvando (memoria piena o navigazione privata). */
-export function save(data: Saved): boolean {
+export const save = (data: Saved): boolean => write(KEY, data)
+
+function write(key: string, data: unknown): boolean {
   try {
-    localStorage.setItem(KEY, JSON.stringify(data))
+    localStorage.setItem(key, JSON.stringify(data))
     return true
   } catch {
     return false
@@ -79,14 +83,31 @@ export function loadSolitaire(): SavedSolitaire {
   }
 }
 
-export function saveSolitaire(data: SavedSolitaire): boolean {
+export const saveSolitaire = (data: SavedSolitaire): boolean => write(SOLITAIRE_KEY, data)
+
+const POKER_KEY = 'scaletta-poker'
+
+export interface SavedPoker {
+  version: 1
+  /** Quanti avversari nel prossimo torneo. */
+  rivals: 1 | 3 | 5
+  table: Tournament | null
+  /** Come giocano gli avversari al tavolo, dal posto 1 in poi. */
+  styles: Style[]
+  tally: PokerTally
+}
+
+export function loadPoker(): SavedPoker {
+  const fresh: SavedPoker = { version: 1, rivals: 3, table: null, styles: [], tally: noTournaments }
   try {
-    localStorage.setItem(SOLITAIRE_KEY, JSON.stringify(data))
-    return true
+    const data = JSON.parse(localStorage.getItem(POKER_KEY) ?? 'null') as SavedPoker | null
+    return data?.version === 1 ? { ...fresh, ...data } : fresh
   } catch {
-    return false
+    return fresh
   }
 }
+
+export const savePoker = (data: SavedPoker): boolean => write(POKER_KEY, data)
 
 /** Avvisa se un'altra scheda aperta ha cambiato i dati. */
 export function onExternalChange(callback: (data: Saved) => void): void {

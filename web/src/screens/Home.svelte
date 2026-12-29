@@ -88,9 +88,10 @@
     {/if}
     <div class="barra">
       <button onclick={() => go('/solitario')}><Icon name="cards" />Solitario</button>
+      <button onclick={() => go('/poker')}><Icon name="chip" />Poker</button>
       <button onclick={() => go('/scambio')}><Icon name="share" />Condividi</button>
       {#if app.installPrompt}
-        <button onclick={() => app.install()}><Icon name="install" />Installa l'app</button>
+        <button onclick={() => app.install()}><Icon name="install" />Installa</button>
       {/if}
     </div>
   </footer>

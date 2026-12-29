@@ -1,9 +1,13 @@
 export const plural = (count: number, one: string, many: string): string => `${count} ${count === 1 ? one : many}`
 
+const whole = new Intl.NumberFormat('it-IT')
+/** Fiches: 900, 1500, 12.000. */
+export const chips = (value: number): string => whole.format(value)
+
 const oneDecimal = new Intl.NumberFormat('it-IT', { minimumFractionDigits: 1, maximumFractionDigits: 1 })
 export const decimal = (value: number): string => (Number.isFinite(value) ? oneDecimal.format(value) : '–')
 
-export const percent = (part: number, whole: number): string => (whole ? `${Math.round((part / whole) * 100)}%` : '–')
+export const percent = (part: number, total: number): string => (total ? `${Math.round((part / total) * 100)}%` : '–')
 
 /** 272 secondi = 4:32; oltre l'ora 1:04:32. */
 export function clock(seconds: number): string {

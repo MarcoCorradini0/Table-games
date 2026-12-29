@@ -1,0 +1,567 @@
+<script lang="ts">
+  import { onMount } from 'svelte'
+  import { cubicIn, cubicOut } from 'svelte/easing'
+  import { prefersReducedMotion } from 'svelte/motion'
+  import { app, go } from '../store.svelte'
+  import { decide, viewOf, type Style } from '../game/bot'
+  import { shuffled, type CardId } from '../game/cards'
+  import {
+    act, advance, blinds, finished, handsToRise, isAlive, isOver, isShowdown, nextHand, options, potOf, sitDown, START_CHIPS,
+    type Action, type Tournament,
+  } from '../game/holdem'
+  import { bestFive, describe, score } from '../game/poker'
+  import { loadPoker, savePoker, type SavedPoker } from '../storage'
+  import Choice from '../ui/Choice.svelte'
+  import ConfirmSheet from '../ui/ConfirmSheet.svelte'
+  import { confetti } from '../ui/confetti'
+  import { chips, percent, plural } from '../ui/format'
+  import Numbers from '../ui/Numbers.svelte'
+  import PlayingCard from '../ui/PlayingCard.svelte'
+  import PokerRanks from '../ui/PokerRanks.svelte'
+  import Sheet from '../ui/Sheet.svelte'
+
+  /** Ognuno ha il suo modo di giocare: conoscerli aiuta. */
+  const RIVALS: { name: string; style: Style }[] = [
+    { name: 'Pina', style: { loose: 0.8, bold: 0.95 } },
+    { name: 'Gino', style: { loose: 1.2, bold: 1.3 } },
+    { name: 'Ugo', style: { loose: 1, bold: 1 } },
+    { name: 'Rosa', style: { loose: 1.12, bold: 0.9 } },
+    { name: 'Dino', style: { loose: 0.9, bold: 1.2 } },
+  ]
+
+  const found = loadPoker()
+  let saved = $state.raw<SavedPoker>(found)
+  let rivals = $state(found.rivals)
+  const table = $derived(saved.table)
+  let sheet = $state<'regole' | 'lascia' | null>(null)
+  /** Le puntate stanno scivolando nel piatto. */
+  let collecting = $state(false)
+  /** Quante carte in tavola sono gia' girate. */
+  let turned = $state(found.table?.board.length ?? 0)
+  /** Si mostra il risultato: un attimo dopo che la mano e' finita, per godersi le carte. */
+  let settled = $state(Boolean(found.table?.result))
+  let thinking = $state<number | null>(null)
+  let skipping = $state(false)
+  let raising = $state(false)
+  let wanted = $state(0)
+
+  const over = $derived(table !== null && isOver(table))
+  const me = $derived(table?.seats[0])
+  const myTurn = $derived(table?.turn === 0 && !over)
+  /** Si sceglie quando tutte le carte in tavola sono girate. */
+  const can = $derived(table && myTurn && turned >= table.board.length ? options(table) : null)
+  const pot = $derived(table ? potOf(table) : 0)
+  const showdown = $derived(table !== null && isShowdown(table))
+  const isIn = (i: number) => isAlive(table!.seats[i]!) && !table!.seats[i]!.folded
+
+  function update(change: Partial<SavedPoker>): void {
+    saved = { ...saved, ...change }
+    app.saveFailed = !savePoker(saved)
+  }
+
+  // ---- La mano va avanti da sola finche' non tocca a me ----
+  let run = 0
+  const wait = (ms: number) => new Promise((done) => setTimeout(done, skipping ? 0 : me?.folded ? ms * 0.45 : ms))
+
+  async function keepGoing(): Promise<void> {
+    const mine = ++run
+    const stopped = () => mine !== run
+    while (!stopped() && saved.table && !saved.table.result && saved.table.turn !== 0) {
+      const t = saved.table
+      if (t.turn === null) {
+        await wait(t.street === 0 || t.seats.some((s) => s.bet) ? 550 : 250)
+        if (stopped()) return
+        collecting = t.seats.some((s) => s.bet > 0)
+        await wait(collecting ? 380 : 0)
+        if (stopped()) return
+        update({ table: advance(t) })
+        collecting = false
+        await turnBoard(stopped)
+        if (!stopped() && isShowdown(saved.table!) && !saved.table!.result) await wait(900)
+      } else {
+        thinking = t.turn
+        const action = decide(viewOf(t, t.turn), saved.styles[t.turn - 1]!)
+        await wait(action.type === 'fold' ? 500 : 750 + Math.random() * 550)
+        if (stopped()) return
+        thinking = null
+        update({ table: act(t, action) })
+      }
+    }
+    if (stopped() || !saved.table?.result) return
+    await wait(saved.table.result.shown ? 900 : 350)
+    if (stopped()) return
+    settled = true
+    skipping = false
+    const won = saved.table.result.pots.filter((p) => p.winners.includes(0)).reduce((sum, p) => sum + p.amount, 0)
+    if (won > saved.tally.bestPot) update({ tally: { ...saved.tally, bestPot: won } })
+  }
+
+  async function turnBoard(stopped: () => boolean): Promise<void> {
+    while (!stopped() && turned < saved.table!.board.length) {
+      await wait(turned < 3 ? 170 : 320)
+      if (!stopped()) turned++
+    }
+  }
+
+  function play(action: Action): void {
+    if (!myTurn) return
+    raising = false
+    update({ table: act(table!, action) })
+    void keepGoing()
+  }
+
+  function sit(): void {
+    const chosen = RIVALS.map((r) => ({ r, at: Math.random() })).sort((a, b) => a.at - b.at).slice(0, rivals).map(({ r }) => r)
+    fresh({
+      rivals, styles: chosen.map((r) => r.style),
+      table: sitDown(['Tu', ...chosen.map((r) => r.name)], shuffled(), Math.floor(Math.random() * (rivals + 1))),
+    })
+  }
+
+  function next(): void {
+    const t = nextHand(table!, shuffled())
+    fresh({ table: t, ...(isOver(t) ? { tally: finished(saved.tally, t.seats[0]!.place === 1) } : {}) })
+  }
+
+  function fresh(change: Partial<SavedPoker>): void {
+    settled = false
+    skipping = false
+    turned = 0
+    update(change)
+    if (!over) setTimeout(() => void keepGoing(), prefersReducedMotion.current ? 0 : 900)
+  }
+
+  function leave(): void {
+    run++
+    sheet = null
+    thinking = null
+    update({ table: null, tally: finished(saved.tally, false) })
+  }
+
+  onMount(() => {
+    if (table && !table.result && !over) void keepGoing()
+    return () => { run++ }
+  })
+
+  // ---- Quanto puntare ----
+  const step = $derived(table ? blinds(table.hand)[0] : 1)
+  /** Lo scivolo va di uno in uno: qui si arrotonda, e in fondo e' sempre "tutto". */
+  const rounded = (value: number) => (value >= can!.max - step / 2 ? can!.max : Math.max(can!.min, Math.round(value / step) * step))
+  const amount = $derived(can ? rounded(wanted) : 0)
+  const presets = $derived.by(() => {
+    if (!can || !table) return []
+    const part = (f: number) => table.toMatch + (pot + can.call) * f
+    return ([['Minimo', can.min], ['Mezzo piatto', part(0.5)], ['Piatto', part(1)], ['Tutto', can.max]] as const)
+      .map(([name, value]) => ({ name, value: rounded(value) }))
+  })
+  function openRaise(): void {
+    wanted = Math.min(can!.max, Math.max(can!.min, table!.toMatch + (pot + can!.call) * 0.6))
+    raising = true
+  }
+
+  // ---- Dove sta ogni cosa ----
+  let width = $state(0)
+  let height = $state(0)
+
+  const layout = $derived.by(() => {
+    const n = (table?.seats.length ?? 1) - 1
+    const top = 60
+    const row = Math.min(140, Math.max(88, height * 0.21))
+    const half = Math.max(46, width * 0.15)
+    const [left, center, right] = [half, width / 2, width - half]
+    const spots = n === 1 ? [[center, top]]
+      : n === 3 ? [[left, top + row * 0.62], [center, top], [right, top + row * 0.62]]
+      : [[left, top + row], [left, top], [center, top], [right, top], [right, top + row]]
+    const myCard = Math.min(width * 0.2, height * 0.155, 92)
+    const myTop = height - myCard * 1.4 - 4
+    const lowest = Math.max(...spots.map((s) => s[1]!), top) + 42
+    const room = myTop - 34 - lowest
+    const boardCard = Math.min(width * 0.155, room * 0.62, 80)
+    const boardTop = lowest + (room - boardCard * 1.4) / 2 + (n === 5 ? 4 : 12)
+    return { spots, center, myCard, myTop, boardCard, boardTop, pot: { x: center, y: boardTop - 20 } }
+  })
+  const spot = (seat: number) => (seat === 0 ? { x: layout.center, y: layout.myTop - 16 } : { x: layout.spots[seat - 1]![0]!, y: layout.spots[seat - 1]![1]! })
+
+  /** Le carte che hanno vinto: alla fine le altre si spengono. */
+  const winning = $derived.by(() => {
+    const t = table
+    if (!t?.result?.shown || !settled) return null
+    return new Set(t.result.pots.flatMap((p) => p.winners).flatMap((i) => bestFive([...t.seats[i]!.cards, ...t.board])))
+  })
+
+  interface Laid { card: CardId; x: number; y: number; w: number; tilt: number; down: boolean; order: number }
+  const laid = $derived.by(() => {
+    const t = table
+    if (!t || over) return []
+    const cards: Laid[] = []
+    const n = t.seats.length
+    t.seats.forEach((s, i) => {
+      if (!isIn(i)) return
+      const order = (i - t.dealer - 1 + n) % n
+      const open = i === 0 || showdown
+      const w = i === 0 ? layout.myCard : showdown ? 44 : 33
+      const { x, y } = spot(i)
+      s.cards.forEach((card, k) => {
+        const side = k ? 1 : -1
+        cards.push({
+          card, w, down: !open, order: order + k * n, tilt: side * (i === 0 ? 4 : 6),
+          x: x - w / 2 + side * w * (i === 0 ? 0.53 : showdown ? 0.5 : 0.34),
+          y: i === 0 ? layout.myTop : Math.max(2, y - 14 - w * 1.4 + (showdown ? 10 : 6)),
+        })
+      })
+    })
+    const gap = layout.boardCard * 0.1
+    t.board.forEach((card, i) => {
+      cards.push({ card, w: layout.boardCard, down: i >= turned, order: 0, tilt: 0, x: layout.center + (i - 2) * (layout.boardCard + gap) - layout.boardCard / 2, y: layout.boardTop })
+    })
+    return cards
+  })
+
+  /** Le carte arrivano dal centro del tavolo e, se si lasciano, tornano li'. */
+  function slide(_: Element, { from, delay = 0, leaving = false }: { from: Laid; delay?: number; leaving?: boolean }) {
+    const [dx, dy] = [layout.center - from.x - from.w / 2, layout.pot.y - from.y]
+    return {
+      delay: prefersReducedMotion.current || skipping ? 0 : delay,
+      duration: prefersReducedMotion.current || skipping ? 0 : 300,
+      easing: leaving ? cubicIn : cubicOut,
+      css: (t: number, u: number) => `translate: ${dx * u}px ${dy * u}px; opacity: ${Math.min(1, t * 2.5)}`,
+    }
+  }
+
+  // ---- Parole ----
+  const name = (i: number) => table!.seats[i]!.name
+  const capital = (text: string) => text.charAt(0).toUpperCase() + text.slice(1)
+
+  /** L'etichetta sotto a ogni posto: l'ultima cosa che ha fatto in questo giro. */
+  function tag(i: number): string {
+    const t = table!
+    const s = t.seats[i]!
+    if (t.result) return settled && t.result.won[i]! > 0 && t.result.pots.some((p) => p.winners.includes(i)) ? `+${chips(t.result.won[i]!)}` : ''
+    if (s.folded) return 'Lascia'
+    const last = t.log.filter((p) => p.seat === i && p.street === t.street).at(-1)
+    if (s.chips === 0) return s.bet ? `Tutto ${chips(s.bet)}` : 'Tutto'
+    if (!last) return s.bet ? `Buio ${chips(s.bet)}` : ''
+    if (last.kind === 'check') return 'Check'
+    if (last.kind === 'call') return `Vede ${chips(s.bet)}`
+    const first = t.log.find((p) => p.street === t.street && p.kind === 'raise') === last
+    return `${first && t.street > 0 ? 'Punta' : 'Rilancia'} ${chips(s.bet)}`
+  }
+
+  const myHand = $derived.by(() => {
+    if (!table || !me?.cards.length || me.folded) return ''
+    const known = [...me.cards, ...table.board.slice(0, turned)]
+    if (known.length >= 5) return capital(describe(score(known)))
+    return me.cards[0]! % 13 === me.cards[1]! % 13 ? capital(describe(score(me.cards))) : ''
+  })
+
+  const outcome = $derived.by(() => {
+    const t = table
+    if (!t?.result) return []
+    return t.result.pots.map(({ amount, winners }) => {
+      const how = t.result!.shown ? ` con ${describe(score([...t.seats[winners[0]!]!.cards, ...t.board]))}` : ''
+      const mine = winners.includes(0)
+      if (winners.length === 1) return `${mine ? 'Vinci' : `Vince ${name(winners[0]!)}:`} ${chips(amount)}${how}`
+      const list = winners.map(name)
+      return `${list.slice(0, -1).join(', ')} e ${list.at(-1)} ${mine ? 'vi dividete' : 'si dividono'} ${chips(amount)}${how}`
+    })
+  })
+
+  const status = $derived.by(() => {
+    if (!table) return ''
+    if (thinking !== null) return `Tocca a ${name(thinking)}`
+    if (table.hand > 1 && handsToRise(table.hand) === 8 && !table.log.length) return `I bui salgono a ${blinds(table.hand).map(chips).join(' e ')}`
+    return showdown ? 'Si scoprono le carte' : ''
+  })
+</script>
+
+{#snippet numbers()}
+  <Numbers rows={[
+    ['Tornei vinti', `${saved.tally.won} su ${saved.tally.played}`],
+    ['Percentuale', percent(saved.tally.won, saved.tally.played)],
+    ['Vinti di fila', saved.tally.streak],
+    ['Record di fila', saved.tally.bestStreak],
+    ['Piatto più grande', saved.tally.bestPot ? chips(saved.tally.bestPot) : '–'],
+  ]} />
+{/snippet}
+
+<main>
+  <header>
+    <button class="discreto" onclick={() => go('/')}>Inizio</button>
+    <h1>Poker</h1>
+    {#if table && !over}<p>Mano {table.hand}, bui {blinds(table.hand).map(chips).join(' e ')}</p>{/if}
+    <button class="discreto" onclick={() => (sheet = 'regole')}>Regole</button>
+  </header>
+
+  <div class="tavolo" bind:clientWidth={width} bind:clientHeight={height}>
+    <div class="panno" style:bottom="{height ? layout.myCard * 0.7 : 0}px"></div>
+    {#if table && !over && width}
+      {#if pot && !settled}
+        <p class="piatto" style:left="{layout.pot.x}px" style:top="{layout.pot.y}px"><span class="fiche"></span>Piatto {chips(pot)}</p>
+      {/if}
+
+      {#each table.seats as s, i (i)}
+        {#if i > 0 && isAlive(s)}
+          <div
+            class={['posto', { passato: s.folded, attivo: table.turn === i, vince: settled && table.result?.pots.some((p) => p.winners.includes(i)) }]}
+            style:left="{spot(i).x}px"
+            style:top="{spot(i).y}px"
+          >
+            <strong>{s.name}</strong>
+            <span>{chips(s.chips)}</span>
+            {#if table.dealer === i}<abbr title="Mazziere">D</abbr>{/if}
+          </div>
+        {/if}
+        {#if isAlive(s) && tag(i)}
+          {const moving = $derived(collecting && s.bet > 0)}
+          <p
+            class={['puntata', { mosse: moving, premio: table.result }]}
+            style:left="{moving ? layout.pot.x : spot(i).x}px"
+            style:top="{moving ? layout.pot.y : spot(i).y + (i ? 31 : 0)}px"
+          >{tag(i)}</p>
+        {/if}
+      {/each}
+
+      {#each laid as c (`${table.hand}-${c.card}`)}
+        <div
+          class={['carta', { spenta: winning && !winning.has(c.card), vincente: winning?.has(c.card) }]}
+          style:width="{c.w}px"
+          style:transform="translate({c.x}px, {c.y}px) rotate({c.tilt}deg)"
+          role="img"
+          aria-label={c.down ? 'Carta coperta' : undefined}
+          in:slide|global={{ from: c, delay: c.order * 75 }}
+          out:slide={{ from: c, leaving: true }}
+        ><PlayingCard card={c.card} faceDown={c.down} /></div>
+      {/each}
+
+      <div class="io">
+        <strong>{chips(me!.chips)}{#if table.dealer === 0}<abbr title="Mazziere">D</abbr>{/if}</strong>
+        <span>le tue fiches</span>
+      </div>
+      <p class="punto">{me!.folded ? 'Hai lasciato' : myHand}</p>
+    {/if}
+  </div>
+
+  <div class="comandi">
+    {#if table && !over}
+      {#if settled && table.result}
+        <div class="esito" role="status">{#each outcome as line, i (i)}<p>{line}</p>{/each}</div>
+        <button class="principale" onclick={next}>{me!.chips ? 'Prossima mano' : 'Continua'}</button>
+      {:else if can && raising}
+        <div class="misure">
+          {#each presets as p (p.name)}
+            <button aria-pressed={amount === p.value} onclick={() => (wanted = p.value)}>{p.name}</button>
+          {/each}
+        </div>
+        <input type="range" min={can.min} max={can.max} bind:value={wanted} style:--p={(amount - can.min) / (can.max - can.min || 1)} aria-label="Quanto puntare" aria-valuetext={chips(amount)} />
+        <div class="mosse-mie due">
+          <button class="secondario" onclick={() => (raising = false)}>Indietro</button>
+          <button class="principale" onclick={() => play({ type: 'raise', to: amount })}>
+            {amount === can.max ? 'Tutto' : table.toMatch ? 'Rilancia a' : 'Punta'} {chips(amount)}
+          </button>
+        </div>
+      {:else if can}
+        <p class="stato" role="status">{can.call ? `Tocca a te: ${chips(can.call)} per vedere` : 'Tocca a te'}</p>
+        <div class={['mosse-mie', { due: !can.canRaise || !can.call }]}>
+          {#if can.call}<button class="secondario" onclick={() => play({ type: 'fold' })}>Lascia</button>{/if}
+          <button class={can.canRaise ? 'secondario' : 'principale'} onclick={() => play({ type: 'call' })}>
+            {can.call === 0 ? 'Check' : can.call >= me!.chips ? 'Vedi, tutto' : `Vedi ${chips(can.call)}`}
+          </button>
+          {#if can.canRaise}<button class="principale" onclick={openRaise}>{table.toMatch ? 'Rilancia' : 'Punta'}</button>{/if}
+        </div>
+      {:else}
+        <p class="stato" role="status">{status}</p>
+        {#if me!.folded && !table.result}
+          <button class="secondario" disabled={skipping} onclick={() => { skipping = true; void keepGoing() }}>Salta alla fine della mano</button>
+        {/if}
+      {/if}
+    {/if}
+  </div>
+</main>
+
+{#if over && me!.place === 1}<canvas {@attach confetti} aria-hidden="true"></canvas>{/if}
+
+{#if !table || over}
+  <Sheet label="Nuovo torneo" onclose={() => go('/')}>
+    {#if over}
+      <h2>{me!.place === 1 ? 'Hai vinto il torneo!' : `Torneo finito: ${me!.place}º posto`}</h2>
+      <p>{me!.place === 1 ? `Tutte le fiches sono tue, in ${plural(table!.hand, 'mano', 'mani')}.` : `Sei fuori alla mano ${table!.hand}, su ${table!.seats.length} al tavolo.`}</p>
+    {:else}
+      <h2>Texas Hold'em</h2>
+      <p>{chips(START_CHIPS)} fiches a testa, i bui crescono ogni 8 mani. Vince chi resta con tutte.</p>
+    {/if}
+    <Choice
+      legend="Quanti avversari"
+      name="avversari"
+      options={[{ value: 1, title: 'Uno', note: 'Faccia a faccia' }, { value: 3, title: 'Tre', note: 'Tavolo classico' }, { value: 5, title: 'Cinque', note: 'Il più lungo' }]}
+      bind:value={rivals}
+    />
+    {@render numbers()}
+    <button class="principale" onclick={sit}>{over ? 'Rivincita' : 'Siediti al tavolo'}</button>
+    <button class="discreto" onclick={() => go('/')}>Torna all'inizio</button>
+  </Sheet>
+{/if}
+
+{#if sheet === 'regole'}
+  <Sheet label="Regole" onclose={() => (sheet = null)}>
+    <PokerRanks />
+    {#if table && !over}
+      <p class="nota">Tra {plural(handsToRise(table.hand), 'mano', 'mani')} i bui crescono.</p>
+      <button class="principale" onclick={() => (sheet = null)}>Torna al gioco</button>
+      <button class="discreto" onclick={() => (sheet = 'lascia')}>Abbandona il torneo</button>
+    {/if}
+  </Sheet>
+{:else if sheet === 'lascia'}
+  <ConfirmSheet
+    title="Abbandoni il torneo?"
+    text="Conta come perso e il tavolo si chiude."
+    yes="Abbandona"
+    no="Continua a giocare"
+    onyes={leave}
+    onclose={() => (sheet = null)}
+  />
+{/if}
+
+<style>
+  main {
+    display: flex;
+    flex-direction: column;
+    height: 100dvh;
+    padding: env(safe-area-inset-top) var(--bordo) env(safe-area-inset-bottom);
+    overflow: hidden;
+  }
+  header { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; min-height: 3rem; }
+  header .discreto { margin-inline: -0.5rem; }
+  header p { color: var(--su-panno-tenue); }
+  h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+
+  .tavolo { position: relative; flex: 1; min-height: 0; margin-inline: calc(6px - var(--bordo)); }
+  /* Il tavolo: bordo di legno, filo d'ottone, panno acceso al centro. */
+  .panno {
+    position: absolute;
+    inset: 34px 10px auto;
+    border-radius: 9rem;
+    border: 9px solid #4a1524;
+    background: radial-gradient(75% 60% at 50% 45%, #23765a, var(--panno) 78%);
+    box-shadow: inset 0 0 0 2px rgb(217 174 79 / 0.55), inset 0 0.6rem 1.6rem rgb(0 20 10 / 0.5), 0 0.5rem 1.2rem rgb(0 20 10 / 0.45);
+  }
+
+  .piatto {
+    position: absolute;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+    translate: -50% -50%;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .fiche {
+    width: 1.1rem;
+    height: 1.1rem;
+    border-radius: 50%;
+    border: 0.22rem dashed var(--carta);
+    background: var(--rosso);
+    background-clip: border-box;
+  }
+
+  .posto {
+    position: absolute;
+    z-index: 3;
+    display: grid;
+    justify-items: center;
+    width: 5.5rem;
+    padding: 0.2rem 0.3rem 0.3rem;
+    translate: -50% -50%;
+    border: 2px solid transparent;
+    border-radius: 0.75rem;
+    background: var(--panno-ombra);
+    line-height: 1.15;
+    transition: border-color 0.2s, opacity 0.3s;
+  }
+  .posto strong { font-size: 1rem; }
+  .posto span { color: var(--su-panno-tenue); font-size: 1rem; font-weight: 500; }
+  .attivo, .vince { border-color: var(--ottone); }
+  .passato { opacity: 0.5; }
+  abbr {
+    display: grid;
+    place-items: center;
+    width: 1.35rem;
+    height: 1.35rem;
+    border-radius: 50%;
+    background: var(--carta);
+    color: var(--inchiostro);
+    font: 700 0.9rem/1 var(--testo);
+    text-decoration: none;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.5);
+  }
+  .posto abbr { position: absolute; right: -0.45rem; top: -0.45rem; }
+
+  .puntata {
+    position: absolute;
+    z-index: 4;
+    translate: -50% -50%;
+    padding: 0.05rem 0.55rem;
+    border-radius: 1rem;
+    background: var(--foglio);
+    color: var(--inchiostro);
+    font-size: 0.95rem;
+    font-weight: 700;
+    white-space: nowrap;
+    animation: compare 0.2s;
+  }
+  .mosse { opacity: 0; transition: left 0.36s cubic-bezier(0.4, 0, 0.7, 1), top 0.36s cubic-bezier(0.4, 0, 0.7, 1), opacity 0.36s 0.12s; }
+  .premio { background: var(--ottone); }
+  @keyframes compare { from { scale: 0.6; opacity: 0; } }
+
+  .carta {
+    --giro: 0.4s;
+    position: absolute;
+    left: 0;
+    top: 0;
+    z-index: 2;
+    transition: transform 0.35s cubic-bezier(0.25, 0.8, 0.35, 1), width 0.35s, filter 0.3s, translate 0.3s;
+  }
+  .carta :global(.lato) { box-shadow: 0 0 0 1px rgb(0 0 0 / 0.2), 0 2px 6px rgb(0 20 10 / 0.4); }
+  .spenta { filter: brightness(0.55); }
+  .vincente { translate: 0 -6px; }
+  .vincente :global(.lato) { box-shadow: 0 0 0 2.5px var(--ottone), 0 0.4rem 0.9rem rgb(0 20 10 / 0.5); }
+
+  .io { position: absolute; left: 0.6rem; bottom: 0.5rem; display: grid; line-height: 1.15; }
+  .io strong { display: flex; align-items: center; gap: 0.35rem; font: 650 1.5rem/1.1 var(--indice); }
+  .io span { color: var(--su-panno-tenue); font-size: 1rem; }
+  .punto { position: absolute; right: 0.6rem; bottom: 0.5rem; max-width: 27%; font-weight: 700; line-height: 1.15; text-align: right; }
+
+  .comandi { display: flex; flex-direction: column; justify-content: end; gap: 0.5rem; height: 8.75rem; padding-block: 0.4rem 0.75rem; }
+  .stato { min-height: 1.6rem; color: var(--su-panno-tenue); text-align: center; }
+  .mosse-mie { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+  .due { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mosse-mie button { padding-inline: 0.25rem; font-size: 1.2rem; }
+  .esito { display: grid; align-content: center; flex: 1; font-weight: 700; line-height: 1.2; text-align: center; text-wrap: balance; }
+  .misure { display: grid; grid-template-columns: repeat(4, auto); gap: 0.35rem; }
+  .misure button { min-height: 2.1rem; border-radius: 0.6rem; background: rgb(246 240 220 / 0.12); font-size: 1rem; font-weight: 500; }
+  .misure button[aria-pressed='true'] { background: var(--foglio); color: var(--inchiostro); }
+  input[type='range'] { width: 100%; height: 1.9rem; margin: 0; background: none; appearance: none; cursor: pointer; }
+  /* I due motori dei browser vogliono regole separate: in una sola le scarterebbero entrambi. */
+  input[type='range']::-webkit-slider-runnable-track {
+    height: 0.5rem;
+    border-radius: 1rem;
+    background: linear-gradient(90deg, var(--ottone) calc(var(--p) * 100%), rgb(246 240 220 / 0.25) 0);
+  }
+  input[type='range']::-webkit-slider-thumb {
+    width: 1.75rem;
+    height: 1.75rem;
+    margin-top: -0.625rem;
+    appearance: none;
+    border: 0.25rem dashed var(--carta);
+    border-radius: 50%;
+    background: var(--rosso);
+    box-shadow: 0 2px 5px rgb(0 0 0 / 0.5);
+  }
+  input[type='range']::-moz-range-track { height: 0.5rem; border-radius: 1rem; background: rgb(246 240 220 / 0.25); }
+  input[type='range']::-moz-range-progress { height: 0.5rem; border-radius: 1rem; background: var(--ottone); }
+  input[type='range']::-moz-range-thumb { width: 1.25rem; height: 1.25rem; border: 0.25rem dashed var(--carta); border-radius: 50%; background: var(--rosso); }
+
+  canvas { position: fixed; inset: 0; z-index: 10; width: 100%; height: 100%; pointer-events: none; }
+  h2 { font-size: 1.6rem; }
+  .nota { margin-block: 0.8rem; color: var(--inchiostro-tenue); text-align: center; }
+  .principale + .discreto { display: block; margin: 0.6rem auto 0; font-weight: 500; }
+</style>

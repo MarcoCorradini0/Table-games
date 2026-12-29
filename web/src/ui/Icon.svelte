@@ -9,6 +9,7 @@
     add: 'M12 4.5v15M4.5 12h15',
     turn: 'M19.5 12a7.5 7.5 0 1 1-2.4-5.5M19.5 3v4.5H15',
     finish: 'M4 13l5 5L20 6.5',
+    chip: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM12 3v2.5M12 18.5V21M3 12h2.5M18.5 12H21',
   }
   export type IconName = keyof typeof PATHS
 </script>
