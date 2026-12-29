@@ -1,0 +1,68 @@
+# A ogni push su main: controlla, costruisce e pubblica la pagina su GitHub Pages.
+# Se un test o un controllo fallisce non si pubblica niente: resta online la versione di prima.
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/pages.yml"]
+  workflow_dispatch: # per lanciarla a mano dalla tab Actions
+
+# Nessun permesso di base: ogni job chiede solo quelli che gli servono.
+permissions: {}
+
+# Due push di fila: conta solo l'ultimo.
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          package-manager-cache: false # da zero ci mette 2 secondi: la cache non serve
+
+      # Versioni esatte del lockfile, senza far girare script di installazione dei pacchetti.
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+
+      # Tutti e tre insieme: si aspetta solo il piu' lento. Se uno fallisce il job si ferma.
+      - name: Test, tipi e build
+        run: |
+          npm test & test=$!
+          npm run check & check=$!
+          npm run build & build=$!
+          wait $test
+          wait $check
+          wait $build
+
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/dist
+
+  # Job separato: solo questo puo' pubblicare, e non esegue codice dei pacchetti npm.
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

@@ -1,0 +1,32 @@
+<script lang="ts">
+  import { app } from './store.svelte'
+  import Home from './screens/Home.svelte'
+  import MatchScreen from './screens/MatchScreen.svelte'
+  import NewMatch from './screens/NewMatch.svelte'
+
+  const matchId = $derived(app.route.match(/^\/partita\/(\w+)$/)?.[1])
+  const match = $derived(matchId ? app.match(matchId) : undefined)
+
+  // Aggiorna l'app solo dalla schermata iniziale: mai mentre si sta segnando.
+  $effect(() => {
+    if (app.route === '/' && app.applyUpdate) app.applyUpdate()
+  })
+</script>
+
+{#if app.saveFailed}
+  <p class="avviso" role="alert">
+    Il telefono non sta salvando la partita. Libera un po' di spazio o esci dalla navigazione privata.
+  </p>
+{/if}
+
+{#if match}
+  {#key match.id}<MatchScreen {match} />{/key}
+{:else if app.route === '/nuova'}
+  <NewMatch />
+{:else}
+  <Home />
+{/if}
+
+<style>
+  .avviso { padding: 0.75rem var(--bordo); background: var(--bordeaux); color: var(--carta); font-weight: 500; }
+</style>

@@ -1,0 +1,99 @@
+:root {
+  --panno: #0e4430;
+  --panno-luce: #1a6247;
+  --panno-ombra: #08301f;
+  --carta: #fdf8ea;
+  --foglio: #f2ebd5;
+  --quadretti: #cfd8c4;
+  --bordeaux: #7d1a33;
+  --bordeaux-scuro: #5c1024;
+  --rosso: #bd1f30;
+  --ottone: #d9ae4f;
+  --ottone-scuro: #a87b22;
+  --inchiostro: #16261f;
+  --inchiostro-tenue: #55655a;
+  --su-panno: #f6f0dc;
+  --su-panno-tenue: #bcd0c1;
+
+  --indice: 'Rokkitt Variable', Rockwell, Georgia, serif;
+  --testo: 'Alegreya Sans', 'Segoe UI', system-ui, sans-serif;
+
+  --bordo: 16px;
+  --gira: cubic-bezier(0.3, 1.25, 0.5, 1);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--panno); -webkit-text-size-adjust: 100%; }
+
+body {
+  margin: 0;
+  color: var(--su-panno);
+  font: 400 1.125rem/1.4 var(--testo);
+  font-variant-numeric: lining-nums tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior-y: none;
+}
+
+/* Il tavolo: luce al centro, bordi in ombra. Fisso, cosi' non si ridisegna scorrendo. */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .22 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E"),
+    radial-gradient(120% 75% at 50% 28%, var(--panno-luce), var(--panno) 55%, var(--panno-ombra));
+}
+
+#app {
+  max-width: 34rem;
+  min-height: 100dvh;
+  margin-inline: auto;
+  display: flex;
+  flex-direction: column;
+}
+
+h1, h2, h3, p, ol, ul { margin: 0; padding: 0; }
+ol, ul { list-style: none; }
+h1, h2, h3 { font-family: var(--indice); font-weight: 650; line-height: 1.1; text-wrap: balance; }
+
+button, input { font: inherit; font-variant-numeric: inherit; color: inherit; }
+button { border: 0; background: none; padding: 0; cursor: pointer; touch-action: manipulation; }
+button:disabled { cursor: default; }
+:focus-visible { outline: 3px solid var(--ottone); outline-offset: 2px; }
+
+/* Il pulsante principale: uno solo per schermata, in ottone. */
+.principale {
+  width: 100%;
+  min-height: 3.5rem;
+  padding: 0.5rem 1.25rem;
+  border-radius: 0.75rem;
+  background: var(--ottone);
+  box-shadow: 0 3px 0 var(--ottone-scuro);
+  color: #2a1c02;
+  font: 650 1.35rem/1.15 var(--indice);
+  transition: transform 0.1s, box-shadow 0.1s;
+}
+.principale:active:not(:disabled) { transform: translateY(3px); box-shadow: 0 0 0 var(--ottone-scuro); }
+.principale:disabled { opacity: 0.45; }
+
+.discreto {
+  min-height: 2.75rem;
+  padding: 0.25rem 0.5rem;
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+}
+
+.errore { color: var(--rosso); font-weight: 500; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0s !important;
+  }
+}

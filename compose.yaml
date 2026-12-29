@@ -1,0 +1,16 @@
+# Sviluppo in locale senza installare niente su Windows: Node gira solo nel container.
+#   docker compose up            -> http://localhost:5180 (si aggiorna mentre modifichi)
+#   docker compose run --rm web npm test
+name: segnapunti
+services:
+  web:
+    image: node:24-alpine
+    working_dir: /app
+    command: sh -c "npm ci --no-audit --no-fund && npm run dev"
+    ports:
+      - "127.0.0.1:5180:5173"
+    volumes:
+      - ./web:/app
+      - modules:/app/node_modules
+volumes:
+  modules:
