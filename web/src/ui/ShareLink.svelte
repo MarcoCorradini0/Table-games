@@ -63,6 +63,8 @@
 {#if message}<p role="status">{message}</p>{/if}
 
 <style>
-  span { display: inline-flex; align-items: center; justify-content: center; gap: 0.6rem; }
+  /* Al centro ci sta la scritta, come negli altri pulsanti: l'icona le sporge a sinistra. */
+  span { position: relative; display: block; width: fit-content; margin-inline: auto; }
+  span :global(svg) { position: absolute; right: calc(100% + 0.45rem); top: 50%; translate: 0 -50%; }
   p { margin-top: 0.4rem; text-align: center; font-size: 1rem; }
 </style>
