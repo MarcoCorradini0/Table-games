@@ -1,8 +1,13 @@
 <script lang="ts">
   import { app, go } from '../store.svelte'
   import { computeStats } from '../game/stats'
+  import Back from '../ui/Back.svelte'
   import Crown from '../ui/Crown.svelte'
   import { decimal, percent, plural } from '../ui/format'
+  import SoloStats from './SoloStats.svelte'
+
+  const GAMES = [['scala40', 'Scala 40', '/statistiche'], ['solitario', 'Solitario', '/numeri/solitario'], ['poker', 'Poker', '/numeri/poker']] as const
+  let { game }: { game: (typeof GAMES)[number][0] } = $props()
 
   const stats = $derived(computeStats(app.saved.matches))
   const most = $derived(Math.max(1, ...stats.players.map((p) => p.wins)))
@@ -12,15 +17,22 @@
 </script>
 
 <header>
-  <button class="discreto" onclick={() => go('/')}>Inizio</button>
+  <Back />
   <h1>Statistiche</h1>
-  {#if stats.matches}
+  <nav aria-label="Gioco">
+    {#each GAMES as [key, title, path] (key)}
+      <button aria-current={game === key ? 'page' : undefined} onclick={() => go(path, true)}>{title}</button>
+    {/each}
+  </nav>
+  {#if game === 'scala40' && stats.matches}
     <p>{plural(stats.matches, 'partita finita', 'partite finite')}, {plural(stats.hands, 'mano', 'mani')} in tutto.</p>
   {/if}
 </header>
 
 <main>
-  {#if stats.matches === 0}
+  {#if game !== 'scala40'}
+    <div class="solo"><SoloStats {game} /></div>
+  {:else if stats.matches === 0}
     <p class="vuoto">Qui arrivano vittorie, medie e primati appena finite la prima partita.</p>
     <button class="principale" onclick={() => go('/nuova')}>Nuova partita</button>
   {:else}
@@ -81,13 +93,16 @@
 
 <style>
   header { padding: calc(0.75rem + env(safe-area-inset-top)) var(--bordo) 0; }
-  header .discreto { margin-left: -0.5rem; }
-  h1 { font-size: 2.25rem; letter-spacing: -0.01em; }
-  header p { margin-top: 0.25rem; color: var(--su-panno-tenue); }
+  h1 { margin-top: 0.75rem; font-size: 2.25rem; letter-spacing: -0.01em; }
+  nav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.25rem; margin-top: 0.75rem; padding: 0.25rem; border-radius: 0.9rem; background: rgb(4 30 19 / 0.45); }
+  nav button { min-height: 2.6rem; border-radius: 0.7rem; font-weight: 500; }
+  nav button[aria-current] { background: var(--carta); color: var(--inchiostro); font-weight: 700; }
+  header p { margin-top: 0.75rem; color: var(--su-panno-tenue); }
   h2 { font-size: 1.35rem; }
   main { flex: 1; display: grid; align-content: start; gap: 2rem; padding: 1.5rem 0 calc(2rem + env(safe-area-inset-bottom)); }
   main > :not(.foglio) { margin-inline: var(--bordo); }
   main > .principale { width: auto; }
+  .solo { display: grid; gap: 2rem; }
   .vuoto { font-size: 1.25rem; }
 
   .vittorie { margin-top: 0.35rem; }

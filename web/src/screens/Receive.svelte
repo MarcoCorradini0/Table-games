@@ -3,6 +3,7 @@
   import { currentState, standings } from '../game/scala40'
   import { fromCode, merge, sameContent } from '../game/share'
   import type { Match } from '../game/types'
+  import Back from '../ui/Back.svelte'
   import Crown from '../ui/Crown.svelte'
   import { inIPhoneBrowser } from '../ui/device'
   import { plural } from '../ui/format'
@@ -15,7 +16,7 @@
 </script>
 
 <header>
-  <button class="discreto" onclick={() => go('/')}>Inizio</button>
+  <Back />
   <h1>{#await opening}Un momento{:then matches}{matches.length > 1 ? 'Partite ricevute' : 'Partita ricevuta'}{:catch}Link non valido{/await}</h1>
 </header>
 
@@ -76,8 +77,7 @@
 
 <style>
   header { padding: calc(0.75rem + env(safe-area-inset-top)) var(--bordo) 0; }
-  header .discreto { margin-left: -0.5rem; }
-  h1 { font-size: 2.25rem; letter-spacing: -0.01em; }
+  h1 { margin-top: 0.75rem; font-size: 2.25rem; letter-spacing: -0.01em; }
   main { display: grid; gap: 1rem; padding: 0.5rem var(--bordo) calc(2rem + env(safe-area-inset-bottom)); }
   p { color: var(--su-panno-tenue); }
   li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; font-size: 1.25rem; }

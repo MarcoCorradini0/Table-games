@@ -1,5 +1,6 @@
 <script lang="ts">
   import { app, go } from '../store.svelte'
+  import Back from '../ui/Back.svelte'
   import { plural } from '../ui/format'
   import ShareLink from '../ui/ShareLink.svelte'
 
@@ -16,7 +17,7 @@
 </script>
 
 <header>
-  <button class="discreto" onclick={() => go('/')}>Inizio</button>
+  <Back />
   <h1>Condividi e ricevi</h1>
 </header>
 
@@ -44,8 +45,7 @@
 
 <style>
   header { padding: calc(0.75rem + env(safe-area-inset-top)) var(--bordo) 0; }
-  header .discreto { margin-left: -0.5rem; }
-  h1 { font-size: 2.25rem; letter-spacing: -0.01em; }
+  h1 { margin-top: 0.75rem; font-size: 2.25rem; letter-spacing: -0.01em; }
   h2 { font-size: 1.35rem; }
   main { display: grid; gap: 2.5rem; padding: 1.5rem var(--bordo) calc(2rem + env(safe-area-inset-bottom)); }
   section { display: grid; gap: 0.8rem; }

@@ -45,9 +45,7 @@
     {/if}
     <div class="altri">
       <button class={current ? 'secondario' : 'principale'} onclick={() => go('/nuova')}>Nuova partita</button>
-      {#if finished.length}
-        <button class="secondario" onclick={() => go('/statistiche')}>Statistiche</button>
-      {/if}
+      <button class="secondario" onclick={() => go('/statistiche')}>Statistiche</button>
     </div>
   </nav>
 

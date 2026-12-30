@@ -103,7 +103,8 @@ export function loadPoker(): SavedPoker {
   const fresh: SavedPoker = { version: 1, rivals: 3, stack: 3000, table: null, styles: [], tally: noTournaments }
   try {
     const data = JSON.parse(localStorage.getItem(POKER_KEY) ?? 'null') as SavedPoker | null
-    return data?.version === 1 ? { ...fresh, ...data } : fresh
+    // I numeri aggiunti dopo partono da zero, quelli già salvati restano.
+    return data?.version === 1 ? { ...fresh, ...data, tally: { ...noTournaments, ...data.tally } } : fresh
   } catch {
     return fresh
   }

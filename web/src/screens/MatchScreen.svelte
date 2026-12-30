@@ -8,9 +8,11 @@
     correctHand, initialState, leaders, pendingPlayers, record, timeline, turn, undoLast, type Correction,
   } from '../game/scala40'
   import type { GameEvent, HandEvent, Match, PlayerId } from '../game/types'
+  import Back from '../ui/Back.svelte'
   import ConfirmSheet from '../ui/ConfirmSheet.svelte'
   import Crown from '../ui/Crown.svelte'
   import HandSheet from '../ui/HandSheet.svelte'
+  import Icon from '../ui/Icon.svelte'
   import PlayerCard from '../ui/PlayerCard.svelte'
   import ReentrySheet from '../ui/ReentrySheet.svelte'
   import ShareLink from '../ui/ShareLink.svelte'
@@ -136,7 +138,7 @@
 
 <div class="schermata" style:--giocatori={match.players.length}>
   <header>
-    <button class="discreto" onclick={() => go('/')}>Inizio</button>
+    <Back />
     <p>Si esce a {match.rules.limit}</p>
   </header>
 
@@ -215,8 +217,8 @@
       <button class="principale" onclick={() => (writing = true)}>Segna la mano {now.handsPlayed + 1}</button>
     {/if}
     <div class="altro">
-      {#if undoLabel}<button class="discreto" onclick={undo}>{undoLabel}</button>{/if}
-      <button class="discreto" onclick={() => (deleting = true)}>Elimina la partita</button>
+      {#if undoLabel}<button class="discreto" onclick={undo}><Icon name="undo" />{undoLabel}</button>{/if}
+      <button class="discreto" aria-label="Elimina la partita" onclick={() => (deleting = true)}><Icon name="remove" />Elimina</button>
     </div>
   </footer>
 </div>
@@ -277,7 +279,7 @@
     padding: calc(0.4rem + env(safe-area-inset-top)) var(--bordo) 0.4rem;
     color: var(--su-panno-tenue);
   }
-  header .discreto { margin-left: -0.5rem; color: var(--su-panno); }
+  header :global(.discreto) { color: var(--su-panno); }
 
   /* Carte e foglio usano le stesse colonne: ogni punto cade sotto la carta di chi l'ha preso. */
   .colonne {
@@ -370,6 +372,6 @@
   footer { padding: 0.75rem var(--bordo) calc(0.4rem + env(safe-area-inset-bottom)); text-align: center; }
   footer p { margin-bottom: 0.6rem; font-size: 1.2rem; }
   .invia { margin-top: 0.7rem; }
-  .altro { display: flex; justify-content: space-between; margin-top: 0.4rem; color: var(--su-panno-tenue); }
+  .altro { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.7rem; color: var(--su-panno-tenue); }
   .altro .discreto:only-child { margin-inline: auto; }
 </style>

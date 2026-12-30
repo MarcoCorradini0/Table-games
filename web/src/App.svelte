@@ -16,6 +16,7 @@
     const encoded = app.route.match(/^\/statistiche\/(.+)$/)?.[1]
     try { return encoded && decodeURIComponent(encoded) } catch { return undefined }
   })
+  const solo = $derived(app.route === '/numeri/solitario' ? 'solitario' : app.route === '/numeri/poker' ? 'poker' : undefined)
   const match = $derived(matchId ? app.match(matchId) : undefined)
 
   // Ogni schermata si apre dall'alto.
@@ -50,8 +51,8 @@
   <Exchange />
 {:else if playerKey}
   <PlayerStats {playerKey} />
-{:else if app.route.startsWith('/statistiche')}
-  <Stats />
+{:else if solo || app.route.startsWith('/statistiche')}
+  <Stats game={solo ?? 'scala40'} />
 {:else}
   <Home />
 {/if}

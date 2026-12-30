@@ -4,6 +4,7 @@
   import { app, go, newId } from '../store.svelte'
   import { DEFAULT_RULES, MAX_PLAYERS, MIN_PLAYERS } from '../game/scala40'
   import type { Player } from '../game/types'
+  import Back from '../ui/Back.svelte'
   import Pip from '../ui/Pip.svelte'
   import { suitOf } from '../ui/suits'
 
@@ -60,7 +61,7 @@
 </script>
 
 <header>
-  <button class="discreto" onclick={() => go('/')}>Indietro</button>
+  <Back />
   <h1>Nuova partita</h1>
 </header>
 
@@ -154,8 +155,7 @@
 
 <style>
   header { padding: calc(0.75rem + env(safe-area-inset-top)) var(--bordo) 0; }
-  header .discreto { margin-left: -0.5rem; }
-  h1 { font-size: 2.25rem; letter-spacing: -0.01em; }
+  h1 { margin-top: 0.75rem; font-size: 2.25rem; letter-spacing: -0.01em; }
   h2 { font-size: 1.35rem; }
   main { flex: 1; display: grid; align-content: start; gap: 2rem; padding: 1.5rem var(--bordo); }
   .aiuto { color: var(--su-panno-tenue); }

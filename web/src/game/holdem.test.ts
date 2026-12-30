@@ -1,6 +1,6 @@
 import { describe, expect, test } from 'vitest'
 import { DECK, shuffled, type CardId } from './cards'
-import { act, advance, blinds, handsToRise, isOver, isShowdown, nextHand, options, potOf, sitDown, type Action, type Tournament } from './holdem'
+import { act, advance, blinds, countHand, handsToRise, isOver, isShowdown, missed, nextHand, noTournaments, options, potOf, sitDown, whatIf, type Action, type Tournament } from './holdem'
 import { bestFive, describe as say, Rank, score } from './poker'
 
 /** Carte scritte come "Ah Kd": p picche, c cuori, f fiori, q quadri. */
@@ -138,6 +138,37 @@ test('chi resta senza fiches esce, e con uno solo il torneo finisce', () => {
   t = nextHand(t, shuffled())
   expect(t.seats.map((s) => s.place)).toEqual([2, 1, 3])
   expect(isOver(t)).toBe(true)
+})
+
+describe('quando si lascia', () => {
+  // Io ho due assi, Ugo due re, Gino due donne. In tavola esce il terzo asso.
+  const deck = stacked('Ap Ac Kp Kc Qp Qc Af 7q 2p 9c 4f')
+  const table = () => sitDown(['io', 'Ugo', 'Gino'], deck, 0)
+
+  test('se gli altri vanno fino in fondo si sa come sarebbe finita', () => {
+    let end = runOut(play(table(), fold, call, call))
+    while (!end.result) end = runOut(play(end, call))
+    expect(end.result!.shown).toBe(true)
+    expect(missed(end)).toEqual([])
+    expect(say(whatIf(end, 0).value)).toBe('tris di assi')
+    expect(whatIf(end, 0).end).toBe('win')
+  })
+
+  test('se lasciano tutti si vedono lo stesso le carte che mancavano, ma non chi avrebbe vinto', () => {
+    const end = runOut(play(table(), fold, fold))
+    expect(end.board).toEqual([])
+    expect(missed(end)).toEqual(cards('Af 7q 2p 9c 4f'))
+    expect(say(whatIf(end, 0).value)).toBe('tris di assi')
+    expect(whatIf(end, 0).end).toBeNull()
+  })
+
+  test('la mano conta come giocata, e quella vinta come vinta', () => {
+    const left = countHand(noTournaments, runOut(play(table(), fold, fold)))
+    expect(left).toEqual({ ...noTournaments, hands: 1 })
+    const taken = countHand(left, runOut(play(table(), raise(100), fold, fold)))
+    expect(taken).toMatchObject({ hands: 2, handsWon: 1, played: 0, bestHand: 0 })
+    expect(taken.bestPot).toBeGreaterThan(0)
+  })
 })
 
 test('duemila mani a caso: le fiches non si creano e non spariscono, e ogni torneo finisce', () => {

@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { app, go } from '../store.svelte'
+  import { app } from '../store.svelte'
   import { computeStats } from '../game/stats'
+  import Back from '../ui/Back.svelte'
   import Crown from '../ui/Crown.svelte'
   import { decimal, percent, plural } from '../ui/format'
 
@@ -12,7 +13,7 @@
 </script>
 
 <header>
-  <button class="discreto" onclick={() => go('/statistiche')}>Statistiche</button>
+  <Back to="/statistiche" label="Statistiche" />
   <h1>{p?.name ?? 'Giocatore'}{#if first}<Crown />{/if}</h1>
   {#if p}
     <p>
@@ -53,8 +54,7 @@
 
 <style>
   header { padding: calc(0.75rem + env(safe-area-inset-top)) var(--bordo) 0; }
-  header .discreto { margin-left: -0.5rem; }
-  h1 { display: flex; align-items: center; gap: 0.6rem; font-size: 2.25rem; letter-spacing: -0.01em; overflow-wrap: anywhere; }
+  h1 { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.75rem; font-size: 2.25rem; letter-spacing: -0.01em; overflow-wrap: anywhere; }
   h1 :global(svg) { font-size: 2rem; }
   header p, .aiuto { margin-top: 0.25rem; color: var(--su-panno-tenue); }
   h2 { font-size: 1.35rem; }

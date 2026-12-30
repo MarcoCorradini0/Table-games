@@ -91,14 +91,25 @@ button:disabled { cursor: default; }
 .secondario:active { background: rgb(246 240 220 / 0.1); }
 .secondario:disabled { opacity: 0.45; }
 
+/* I comandi di contorno: tornare indietro, annullare, rinunciare. */
 .discreto {
-  min-height: 2.75rem;
-  padding: 0.25rem 0.5rem;
-  color: inherit;
-  text-decoration: underline;
-  text-decoration-thickness: 1px;
-  text-underline-offset: 0.25em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  width: fit-content;
+  min-height: 2.6rem;
+  padding: 0.3rem 0.95rem;
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-radius: 2rem;
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  font-weight: 500;
+  line-height: 1.15;
+  transition: background 0.1s, scale 0.1s;
 }
+.discreto :global(svg), .discreto svg { width: 1.15rem; height: 1.15rem; }
+.discreto:active, .discreto[aria-pressed='true'] { background: color-mix(in srgb, currentColor 24%, transparent); }
+.discreto:active { scale: 0.96; }
 
 /* I comandi in fondo allo schermo: icona sopra, nome sotto. */
 .barra {

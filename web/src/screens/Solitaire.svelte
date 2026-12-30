@@ -10,10 +10,12 @@
   import { solve, winnableDeal } from '../game/solver'
   import { loadSolitaire, saveSolitaire, type SavedSolitaire } from '../storage'
   import { cascade, loadCourts } from '../ui/cascade'
-  import { clock, percent, plural } from '../ui/format'
+  import { clock, plural } from '../ui/format'
+  import Back from '../ui/Back.svelte'
   import Choice from '../ui/Choice.svelte'
   import Icon from '../ui/Icon.svelte'
   import Numbers from '../ui/Numbers.svelte'
+  import { solitaireRows } from '../ui/numbers'
   import Pip from '../ui/Pip.svelte'
   import PlayingCard from '../ui/PlayingCard.svelte'
   import Sheet from '../ui/Sheet.svelte'
@@ -348,20 +350,9 @@
   }
 </script>
 
-{#snippet numbers(draw: Draw)}
-  {const t = $derived(saved.tallies[draw])}
-  <Numbers rows={[
-    ['Vittorie', `${t.won} su ${t.played}`],
-    ['Percentuale', percent(t.won, t.played)],
-    ['Vinte di fila', t.streak],
-    ['Record di fila', t.bestStreak],
-    ['Tempo migliore', t.bestSeconds === null ? '–' : clock(t.bestSeconds)],
-  ]} />
-{/snippet}
-
 <main>
   <header>
-    <button class="discreto" onclick={() => go('/')}>Inizio</button>
+    <Back />
     <h1>Solitario</h1>
     <p><span>{plural(moves, 'mossa', 'mosse')}</span> <span class="tempo">{clock(seconds)}</span></p>
   </header>
@@ -440,21 +431,21 @@
       options={[{ value: 1, title: 'Una', note: 'Più tranquilla' }, { value: 3, title: 'Tre', note: 'Più difficile' }]}
       bind:value={chosen}
     />
-    {@render numbers(chosen)}
+    <Numbers rows={solitaireRows(saved.tallies[chosen])} />
     <button class="principale" onclick={() => newGame(chosen)}>Distribuisci</button>
     <p class="nota">
       Ogni partita distribuita si può vincere.
       {#if saved.game?.counted}Quella che lasci conta come persa.{/if}
     </p>
-    {#if moves}<button class="discreto" onclick={restart}>Ricomincia questa dall'inizio</button>{/if}
+    {#if moves}<button class="discreto" onclick={restart}><Icon name="turn" />Ricomincia questa dall'inizio</button>{/if}
   </Sheet>
 {:else if sheet === 'vinta'}
   <Sheet label="Hai vinto" onclose={() => newGame(saved.draw)}>
     <h2>Hai vinto!</h2>
     <p>In {clock(seconds)}, con {plural(moves, 'mossa', 'mosse')}.{#if record}{' '}<strong>È il tuo tempo migliore.</strong>{/if}</p>
-    {@render numbers(saved.game!.draw)}
+    <Numbers rows={solitaireRows(saved.tallies[saved.game!.draw])} />
     <button class="principale" onclick={() => newGame(saved.draw)}>Nuova partita</button>
-    <button class="discreto" onclick={() => go('/')}>Torna all'inizio</button>
+    <button class="discreto" onclick={() => go('/')}><Icon name="home" />Torna all'inizio</button>
   </Sheet>
 {/if}
 
@@ -466,7 +457,6 @@
     padding: env(safe-area-inset-top) var(--bordo) env(safe-area-inset-bottom);
   }
   header { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; min-height: 3rem; }
-  header .discreto { margin-left: -0.5rem; }
   h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
   header p { color: var(--su-panno-tenue); }
   .tempo { display: inline-block; min-width: 3.2rem; color: var(--su-panno); font-weight: 700; text-align: right; }
@@ -537,5 +527,5 @@
 
   h2 { font-size: 1.6rem; }
   .nota { margin-top: 0.8rem; color: var(--inchiostro-tenue); font-size: 1rem; text-align: center; }
-  .principale + .discreto, .nota + .discreto { display: block; margin: 0.6rem auto 0; font-weight: 500; }
+  .principale + .discreto, .nota + .discreto { display: flex; margin: 0.75rem auto 0; }
 </style>

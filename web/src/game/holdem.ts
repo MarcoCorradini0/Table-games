@@ -44,7 +44,7 @@ export type Action = { type: 'fold' } | { type: 'call' } | { type: 'raise'; to: 
 type Kind = 'fold' | 'check' | 'call' | 'raise'
 
 /** Una mossa già fatta: la sanno tutti. `size` è il rilancio in proporzione al piatto. */
-interface Played { seat: number; street: number; kind: Kind; amount: number; size: number; allIn: boolean; behind: number }
+export interface Played { seat: number; street: number; kind: Kind; amount: number; size: number; allIn: boolean; behind: number }
 
 interface Pot { amount: number; winners: number[] }
 interface Result { pots: Pot[]; /** Le carte si vedono solo se si arriva a confrontarle. */ shown: boolean; won: number[] }
@@ -262,8 +262,37 @@ function joined(pots: Pot[]): Pot[] {
   return result
 }
 
-export interface PokerTally { played: number; won: number; streak: number; bestStreak: number; bestPot: number }
-export const noTournaments: PokerTally = { played: 0, won: 0, streak: 0, bestStreak: 0, bestPot: 0 }
+/** Le carte che sarebbero uscite, se la mano non fosse finita prima. */
+export const missed = (t: Tournament): readonly CardId[] => (t.result ? t.deck.slice(0, 5 - t.board.length) : [])
+
+interface WhatIf { /** Il punto che si sarebbe fatto. */ value: number; /** Come sarebbe andata; null se gli altri non hanno scoperto le carte. */ end: 'win' | 'tie' | 'lose' | null }
+
+/** Come sarebbe finita per chi ha lasciato, se fosse rimasto fino in fondo. */
+export function whatIf(t: Tournament, seat: number): WhatIf {
+  const value = score([...t.seats[seat]!.cards, ...t.board, ...missed(t)])
+  if (!t.result?.shown) return { value, end: null }
+  const best = Math.max(...t.seats.filter(inHand).map((s) => score([...s.cards, ...t.board])))
+  return { value, end: value > best ? 'win' : value === best ? 'tie' : 'lose' }
+}
+
+export interface PokerTally {
+  /** I tornei. */
+  played: number; won: number; streak: number; bestStreak: number
+  /** Le singole mani. */
+  hands: number; handsWon: number; bestPot: number; /** Il punto più alto fatto senza lasciare. */ bestHand: number
+}
+export const noTournaments: PokerTally = { played: 0, won: 0, streak: 0, bestStreak: 0, hands: 0, handsWon: 0, bestPot: 0, bestHand: 0 }
+
+/** Conta una mano appena finita, vista dal posto 0. */
+export function countHand(r: PokerTally, t: Tournament): PokerTally {
+  const me = t.seats[0]!
+  const pots = t.result!.pots.filter((p) => p.winners.includes(0))
+  const value = me.folded || t.board.length < 3 ? 0 : score([...me.cards, ...t.board])
+  return {
+    ...r, hands: r.hands + 1, handsWon: r.handsWon + (pots.length ? 1 : 0),
+    bestPot: Math.max(r.bestPot, pots.reduce((sum, p) => sum + p.amount, 0)), bestHand: Math.max(r.bestHand, value),
+  }
+}
 
 export function finished(r: PokerTally, won: boolean): PokerTally {
   const streak = won ? r.streak + 1 : 0

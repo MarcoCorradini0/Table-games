@@ -56,5 +56,5 @@
   .errore { margin-bottom: 0.75rem; }
   .scelta { margin-left: auto; min-height: 2.75rem; padding: 0 0.9rem; border: 2px solid var(--inchiostro-tenue); border-radius: 0.5rem; font-weight: 500; }
   .principale { margin-top: 0.9rem; }
-  .fuori { display: block; margin: 0.6rem auto 0; font-weight: 500; }
+  .fuori { display: flex; margin: 0.75rem auto 0; }
 </style>

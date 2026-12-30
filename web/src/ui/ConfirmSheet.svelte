@@ -15,5 +15,5 @@
 <style>
   h2 { font-size: 1.6rem; }
   p { margin: 0.5rem 0 1.25rem; }
-  .discreto { display: block; margin: 0.6rem auto 0; font-weight: 500; }
+  .discreto { display: flex; margin: 0.75rem auto 0; }
 </style>

@@ -7,6 +7,7 @@
   import type { Match } from '../game/types'
   import Card from './Card.svelte'
   import Crown from './Crown.svelte'
+  import Icon from './Icon.svelte'
   import Pip from './Pip.svelte'
   import ShareLink from './ShareLink.svelte'
   import { confetti } from './confetti'
@@ -77,7 +78,7 @@
     <div class="invia"><ShareLink matches={[match]} label="Condividi la partita" /></div>
     <div class="altro">
       <button class="discreto" onclick={onclose}>Guarda il foglio</button>
-      <button class="discreto" onclick={onhome}>Torna all'inizio</button>
+      <button class="discreto" onclick={onhome}><Icon name="home" />Torna all'inizio</button>
     </div>
   </div>
 </dialog>
@@ -139,5 +140,5 @@
 
   .principale { margin-top: 1.25rem; }
   .invia { margin-top: 0.7rem; }
-  .altro { display: flex; justify-content: space-between; margin-top: 0.5rem; }
+  .altro { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.8rem; }
 </style>
