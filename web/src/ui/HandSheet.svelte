@@ -80,7 +80,7 @@
       {#each active as id (id)}
         <li>
           <button onclick={() => { closer = id; selected = null }}>
-            <Pip suit={suitFor(id)} />{nameOf(id)}
+            <span class="cartina"><Pip suit={suitFor(id)} /></span>{nameOf(id)}
           </button>
         </li>
       {/each}
@@ -95,8 +95,8 @@
         {const points = $derived(Number(typed[id] || 0))}
         {const total = $derived(before.totals[id]! + points)}
         <li>
-          <button aria-pressed={id === current} onclick={() => (selected = id)}>
-            <Pip suit={suitFor(id)} />
+          <button class="tessera" aria-pressed={id === current} onclick={() => (selected = id)}>
+            <span class="cartina"><Pip suit={suitFor(id)} /></span>
             <span class="nome">{nameOf(id)}</span>
             <span class="conto">
               {#if points > MAX_HAND_POINTS}
@@ -143,32 +143,33 @@
     width: 100%;
     min-height: 3.75rem;
     padding: 0 1rem;
-    border-radius: 0.6rem;
-    background: var(--carta);
-    box-shadow: 0 2px 0 #d5ccb0;
+    border-radius: 1.1rem;
+    background: var(--lastra);
+    box-shadow: var(--filo);
     font-size: 1.35rem;
     font-weight: 500;
   }
-  .chi button:active { box-shadow: none; transform: translateY(2px); }
+  .chi button:active { filter: brightness(1.3); scale: 0.98; }
 
-  .punti { margin: 0.4rem calc(var(--bordo) * -1) 0.9rem; }
+  .punti { margin: 0.6rem -0.4rem 0.9rem; }
+  .punti .cartina { width: 1.6rem; height: 2.1rem; font-size: 1rem; }
   .punti button {
     display: flex;
     align-items: center;
     gap: 0.7rem;
     width: 100%;
     height: 3rem;
-    padding: 0 var(--bordo);
+    padding: 0 0.6rem;
+    border-radius: 0.9rem;
     text-align: left;
   }
-  .punti button[aria-pressed='true'] { background: var(--carta); box-shadow: inset 5px 0 0 var(--ottone-scuro); }
   .punti button:focus-visible { outline-offset: -3px; }
   .nome { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.2rem; font-weight: 500; }
-  .conto { color: var(--inchiostro-tenue); font-size: 1.05rem; white-space: nowrap; }
-  .valore { min-width: 3.1rem; height: 2.2rem; border-bottom: 2px solid var(--inchiostro-tenue); font: 650 1.8rem/2.2rem var(--indice); text-align: right; }
+  .conto { color: var(--su-panno-tenue); font-size: 1.05rem; white-space: nowrap; }
+  .valore { min-width: 3.1rem; height: 2.2rem; border-bottom: 2px solid var(--riga); font: 650 1.8rem/2.2rem var(--indice); text-align: right; }
   button[aria-pressed='true'] .valore { border-color: var(--ottone-scuro); }
 
   .chiuso { font: 500 0.95rem/1.15 var(--testo) !important; }
-  .chiuso b { font: 650 1.35rem/1 var(--indice); color: var(--rosso); }
+  .chiuso b { font: 650 1.35rem/1 var(--indice); color: var(--rosso-luce); }
   .principale { margin-top: 0.9rem; }
 </style>

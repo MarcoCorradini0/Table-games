@@ -52,9 +52,9 @@
   h2 { font-size: 1.6rem; }
   p { margin-top: 0.25rem; font-size: 1.15rem; }
   .riga { display: flex; align-items: center; flex-wrap: wrap; gap: 0.75rem; margin: 1rem 0; font-size: 1.15rem; }
-  output { min-width: 3.5rem; height: 2.5rem; border-bottom: 2px solid var(--ottone-scuro); font: 650 2rem/2.5rem var(--indice); text-align: right; }
+  output { min-width: 3.5rem; height: 2.5rem; border-bottom: 2px solid var(--ottone); font: 650 2rem/2.5rem var(--indice); text-align: right; }
   .errore { margin-bottom: 0.75rem; }
-  .scelta { margin-left: auto; min-height: 2.75rem; padding: 0 0.9rem; border: 2px solid var(--inchiostro-tenue); border-radius: 0.5rem; font-weight: 500; }
+  .scelta { margin-left: auto; }
   .principale { margin-top: 0.9rem; }
   .fuori { display: flex; margin: 0.75rem auto 0; }
 </style>

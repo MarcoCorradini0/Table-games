@@ -406,7 +406,7 @@
     {#if message}<p class="messaggio" role="status" transition:fade={{ duration: 150 }}>{message}</p>{/if}
   </div>
 
-  <div class="barra">
+  <div class="barra vetro">
     <button disabled={busy || !moves} onclick={undo}><Icon name="undo" />Annulla</button>
     {#if table && !busy && canFinish(table)}
       <button class="completa" onclick={finish}><Icon name="finish" />Completa</button>
@@ -479,16 +479,16 @@
     display: grid;
     place-items: center;
     height: calc(var(--w) * 1.4);
-    border: 1.5px solid rgb(246 240 220 / 0.24);
     border-radius: calc(var(--w) * 0.09);
-    background: rgb(8 48 31 / 0.28);
-    color: rgb(246 240 220 / 0.26);
+    background: linear-gradient(150deg, rgb(255 255 255 / 0.13), rgb(255 255 255 / 0.03) 60%);
+    box-shadow: inset 1px 1px 0 rgb(255 255 255 / 0.3), inset -1px -1px 0 rgb(255 255 255 / 0.12);
+    color: rgb(255 255 255 / 0.3);
     font-size: calc(var(--w) * 0.5);
   }
   .mazzo { color: var(--su-panno); }
   .mazzo:disabled { color: transparent; }
   .invito { animation: invito 0.8s 2 ease-in-out; }
-  @keyframes invito { 50% { border-color: var(--ottone); color: var(--ottone); } }
+  @keyframes invito { 50% { box-shadow: inset 0 0 0 2px var(--ottone); color: var(--ottone); } }
 
   .carta {
     touch-action: none;
@@ -514,9 +514,9 @@
     max-width: calc(100% - 1rem);
     translate: -50%;
     padding: 0.6rem 1rem;
-    border-radius: 0.75rem;
-    background: var(--foglio);
-    color: var(--inchiostro);
+    border-radius: 1rem;
+    background: rgb(5 36 25 / 0.92);
+    box-shadow: var(--filo), var(--ombra);
     font-weight: 500;
     text-align: center;
     pointer-events: none;
@@ -526,6 +526,6 @@
   canvas { position: fixed; inset: 0; z-index: 10; width: 100%; height: 100%; }
 
   h2 { font-size: 1.6rem; }
-  .nota { margin-top: 0.8rem; color: var(--inchiostro-tenue); font-size: 1rem; text-align: center; }
+  .nota { margin-top: 0.8rem; color: var(--su-panno-tenue); font-size: 1rem; text-align: center; }
   .principale + .discreto, .nota + .discreto { display: flex; margin: 0.75rem auto 0; }
 </style>

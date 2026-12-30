@@ -56,7 +56,7 @@
   <p>
     {day.format(match.createdAt)}, {plural(end.handsPlayed, 'mano', 'mani')}{end.winner === null ? ', non ancora finita' : ''}.
   </p>
-  <ol>
+  <ol class="vetro">
     {#each standings(match, end) as id (id)}
       <li>
         <span class="nome">{match.players.find((p) => p.id === id)!.name}{#if id === end.winner}<Crown />{/if}</span>
@@ -80,8 +80,9 @@
   h1 { margin-top: 0.75rem; font-size: 2.25rem; letter-spacing: -0.01em; }
   main { display: grid; gap: 1rem; padding: 0.5rem var(--bordo) calc(2rem + env(safe-area-inset-bottom)); }
   p { color: var(--su-panno-tenue); }
+  ol { padding: 0.2rem 1rem; }
   li { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; font-size: 1.25rem; }
-  li + li { border-top: 1px solid rgb(246 240 220 / 0.18); }
+  li + li { border-top: 1px solid var(--riga); }
   .nome { display: flex; align-items: center; gap: 0.5rem; font-weight: 500; overflow-wrap: anywhere; }
   .punti { font: 650 1.5rem var(--indice); }
   .principale { margin-top: 0.5rem; }

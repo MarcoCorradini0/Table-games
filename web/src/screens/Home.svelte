@@ -52,18 +52,18 @@
   {#if listed.length}
     <section>
       <h2>{paused.length ? 'Altre partite' : 'Partite giocate'}</h2>
-      <ul>
+      <ul class="vetro">
         {#each listed as { match, state } (match.id)}
           <li>
             <button onclick={() => go(`/partita/${match.id}`)}>
               {#if state.winner === null}
-                <span class="seme coperta"></span>
+                <span class="cartina coperta"></span>
                 <span class="testo">
                   <strong>In corso, {hands(state.handsPlayed)}</strong>
                   <span>{names(match)}</span>
                 </span>
               {:else}
-                <span class="seme"><Pip suit={suitOf(seatOf(match, state.winner))} /></span>
+                <span class="cartina"><Pip suit={suitOf(seatOf(match, state.winner))} /></span>
                 <span class="testo">
                   <strong>Vince {nameOf(match, state.winner)}</strong>
                   <span>{date.format(match.createdAt)}, {hands(state.handsPlayed)}</span>
@@ -80,7 +80,7 @@
     {#if inIPhoneBrowser}
       <p>Per averla come app: tocca Condividi, poi Aggiungi alla schermata Home.</p>
     {/if}
-    <div class="barra">
+    <div class="barra vetro">
       <button onclick={() => go('/solitario')}><Icon name="cards" />Solitario</button>
       <button onclick={() => go('/poker')}><Icon name="chip" />Poker</button>
       <button onclick={() => go('/scambio')}><Icon name="share" />Condividi</button>
@@ -141,20 +141,10 @@
 
   main > section { flex: 1 1 0; display: flex; flex-direction: column; min-height: 6.25rem; margin-top: clamp(0.5rem, 2.5dvh, 2rem); text-align: left; }
   h2 { font-size: 1.4rem; }
-  ul { min-height: 0; padding-bottom: 1rem; overflow-y: auto; overscroll-behavior: contain; mask-image: linear-gradient(#000 calc(100% - 1.25rem), transparent); }
-  li + li { border-top: 1px solid rgb(246 240 220 / 0.18); }
+  ul { min-height: 0; margin-block: 0.6rem 0.75rem; padding-inline: 0.9rem; overflow-y: auto; overscroll-behavior: contain; scrollbar-width: none; }
+  li + li { border-top: 1px solid var(--riga); }
   li button { display: flex; align-items: center; gap: 0.85rem; width: 100%; min-height: 4rem; text-align: left; }
-  .seme {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 2.1rem;
-    height: 2.75rem;
-    border-radius: 0.3rem;
-    background: var(--carta);
-    font-size: 1.25rem;
-  }
-  .coperta { border: 0.2rem solid var(--carta); background: var(--bordeaux); }
+  .coperta { background: linear-gradient(125deg, rgb(255 255 255 / 0.4), transparent 45%), radial-gradient(110% 90% at 50% 100%, #d93a4c, #7d1a33); box-shadow: inset 0 0 0 1.5px rgb(255 236 230 / 0.6); }
   .testo { display: grid; min-width: 0; }
   .testo span { color: var(--su-panno-tenue); font-size: 1rem; }
 </style>

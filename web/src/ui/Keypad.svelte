@@ -37,11 +37,11 @@
     display: grid;
     place-content: center;
     min-height: 3.1rem;
-    border-radius: 0.5rem;
-    background: var(--carta);
-    box-shadow: 0 2px 0 #d5ccb0;
+    border-radius: 0.9rem;
+    background: var(--lastra);
+    box-shadow: var(--filo), 0 0.15rem 0.5rem rgb(0 18 10 / 0.25);
     font: 650 1.7rem/1 var(--indice);
   }
-  .tasti > :global(button:active) { background: #e9e0c5; box-shadow: none; transform: translateY(2px); }
+  .tasti > :global(button:active) { filter: brightness(1.4); scale: 0.96; }
   svg { width: 1.8rem; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linejoin: round; stroke-linecap: round; }
 </style>

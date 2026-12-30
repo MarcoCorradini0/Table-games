@@ -384,7 +384,7 @@
       {:else if can && raising}
         <div class="misure">
           {#each presets as p (p.name)}
-            <button aria-pressed={amount === p.value} onclick={() => (wanted = p.value)}>{p.name}</button>
+            <button class="scelta" aria-pressed={amount === p.value} onclick={() => (wanted = p.value)}>{p.name}</button>
           {/each}
         </div>
         <input type="range" min={can.min} max={can.max} bind:value={wanted} style:--p={(amount - can.min) / (can.max - can.min || 1)} aria-label="Quanto puntare" aria-valuetext={chips(amount)} />
@@ -477,14 +477,16 @@
   h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 
   .tavolo { position: relative; flex: 1; min-height: 0; margin-inline: calc(6px - var(--bordo)); }
-  /* Il tavolo: bordo di legno, filo d'ottone, panno acceso al centro. */
+  /* Il tavolo: un anello di vetro, il filo d'ottone, il panno acceso al centro. */
   .panno {
     position: absolute;
     inset: 34px 10px auto;
     border-radius: 9rem;
-    border: 9px solid #4a1524;
-    background: radial-gradient(75% 60% at 50% 45%, #23765a, var(--panno) 78%);
-    box-shadow: inset 0 0 0 2px rgb(217 174 79 / 0.55), inset 0 0.6rem 1.6rem rgb(0 20 10 / 0.5), 0 0.5rem 1.2rem rgb(0 20 10 / 0.45);
+    border: 11px solid rgb(255 255 255 / 0.13);
+    background: radial-gradient(75% 60% at 50% 45%, rgb(38 126 94 / 0.72), rgb(11 66 46 / 0.66) 78%) padding-box;
+    box-shadow:
+      inset 0 0 0 1.5px rgb(227 188 98 / 0.7), inset 0 0.6rem 1.8rem rgb(0 18 10 / 0.5),
+      0 0 0 1px rgb(255 255 255 / 0.28), 0 -1px 0 1px rgb(255 255 255 / 0.3), 0 0.8rem 2rem rgb(0 18 10 / 0.45);
   }
 
   .piatto {
@@ -513,18 +515,20 @@
     width: 5.5rem;
     padding: 0.2rem 0.3rem 0.3rem;
     translate: -50% -50%;
-    border: 2px solid transparent;
-    border-radius: 0.75rem;
-    background: var(--panno-ombra);
+    border-radius: 0.95rem;
+    background: linear-gradient(150deg, rgb(255 255 255 / 0.2), rgb(255 255 255 / 0.05) 55%), rgb(5 40 28 / 0.62);
+    box-shadow: var(--filo), 0 0.3rem 0.9rem rgb(0 18 10 / 0.4);
+    -webkit-backdrop-filter: blur(7px);
+    backdrop-filter: blur(7px);
     line-height: 1.15;
-    transition: border-color 0.2s, opacity 0.3s;
+    transition: box-shadow 0.2s, opacity 0.3s;
   }
   .posto strong { font-size: 1rem; }
   .posto span { color: var(--su-panno-tenue); font-size: 1rem; font-weight: 500; }
-  .attivo, .vince { border-color: var(--ottone); }
+  .attivo, .vince { box-shadow: inset 0 0 0 1.5px var(--ottone), 0 0 1rem rgb(227 188 98 / 0.35); }
   .attivo { animation: pensa 1.1s infinite alternate ease-in-out; }
-  @keyframes pensa { to { box-shadow: 0 0 0 5px rgb(217 174 79 / 0.3), 0 0 1.2rem rgb(217 174 79 / 0.45); } }
-  .passato { opacity: 0.5; }
+  @keyframes pensa { to { box-shadow: inset 0 0 0 1.5px var(--ottone), 0 0 0 5px rgb(227 188 98 / 0.28), 0 0 1.4rem rgb(227 188 98 / 0.6); } }
+  .passato { opacity: 0.78; }
   abbr {
     display: grid;
     place-items: center;
@@ -545,15 +549,16 @@
     translate: -50% -50%;
     padding: 0.05rem 0.55rem;
     border-radius: 1rem;
-    background: var(--foglio);
+    background: linear-gradient(#fffdf6, #e6e2d2);
+    box-shadow: inset 0 1px 0 #fff, 0 0.15rem 0.5rem rgb(0 18 10 / 0.4);
     color: var(--inchiostro);
     font-size: 0.95rem;
     font-weight: 700;
     white-space: nowrap;
   }
   .puntata span { display: block; animation: compare 0.35s var(--gira); }
-  .rilancio, .premio { background: var(--ottone); }
-  .lascia { background: var(--panno-ombra); color: var(--su-panno-tenue); }
+  .rilancio, .premio { background: linear-gradient(#f6dc9c, #dcb055); }
+  .lascia { background: rgb(5 31 22 / 0.8); box-shadow: inset 0 0 0 1px var(--riga); color: var(--su-panno-tenue); }
   .mosse { opacity: 0; transition: left 0.5s cubic-bezier(0.4, 0, 0.7, 1), top 0.5s cubic-bezier(0.4, 0, 0.7, 1), opacity 0.5s 0.16s; }
   @keyframes compare { from { scale: 0.5; opacity: 0; } }
 
@@ -589,14 +594,14 @@
   .mosse-mie button { padding-inline: 0.25rem; font-size: 1.2rem; }
   .esito { display: grid; align-content: center; gap: 0.15rem; flex: 1; font-weight: 700; line-height: 1.2; text-align: center; text-wrap: balance; }
   .misure { display: grid; width: 100%; grid-template-columns: repeat(4, auto); gap: 0.35rem; }
-  .misure button { min-height: 2.1rem; border-radius: 0.6rem; background: rgb(246 240 220 / 0.12); font-size: 1rem; font-weight: 500; }
-  .misure button[aria-pressed='true'] { background: var(--foglio); color: var(--inchiostro); }
+  .misure .scelta { min-height: 2.1rem; padding: 0 0.25rem; border-radius: 0.8rem; font-size: 1rem; }
   input[type='range'] { width: 100%; height: 1.9rem; margin: 0; background: none; appearance: none; cursor: pointer; }
   /* I due motori dei browser vogliono regole separate: in una sola le scarterebbero entrambi. */
   input[type='range']::-webkit-slider-runnable-track {
     height: 0.5rem;
     border-radius: 1rem;
-    background: linear-gradient(90deg, var(--ottone) calc(var(--p) * 100%), rgb(246 240 220 / 0.25) 0);
+    background: linear-gradient(90deg, var(--ottone) calc(var(--p) * 100%), rgb(255 255 255 / 0.18) 0);
+    box-shadow: inset 0 1px 2px rgb(0 12 7 / 0.5), 0 1px 0 var(--riga);
   }
   input[type='range']::-webkit-slider-thumb {
     width: 1.75rem;
@@ -608,13 +613,13 @@
     background: var(--rosso);
     box-shadow: 0 2px 5px rgb(0 0 0 / 0.5);
   }
-  input[type='range']::-moz-range-track { height: 0.5rem; border-radius: 1rem; background: rgb(246 240 220 / 0.25); }
+  input[type='range']::-moz-range-track { height: 0.5rem; border-radius: 1rem; background: rgb(255 255 255 / 0.18); }
   input[type='range']::-moz-range-progress { height: 0.5rem; border-radius: 1rem; background: var(--ottone); }
   input[type='range']::-moz-range-thumb { width: 1.25rem; height: 1.25rem; border: 0.25rem dashed var(--carta); border-radius: 50%; background: var(--rosso); }
 
   canvas { position: fixed; inset: 0; z-index: 10; width: 100%; height: 100%; pointer-events: none; }
   h2 { font-size: 1.6rem; }
   :global(fieldset) + .principale { margin-top: 1.1rem; }
-  .nota { margin-block: 0.8rem; color: var(--inchiostro-tenue); text-align: center; }
+  .nota { margin-block: 0.8rem; color: var(--su-panno-tenue); text-align: center; }
   .principale + .discreto { display: flex; margin: 0.75rem auto 0; }
 </style>

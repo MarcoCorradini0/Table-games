@@ -57,6 +57,9 @@ Serve una volta sola: Settings → Pages → Source: **GitHub Actions**.
 - `web/src/ui/`: carte, tastierino, finestre, vittoria. Le figure in `ui/figure/` sono disegni di
   [Dmitry Fomin](https://commons.wikimedia.org/wiki/Category:SVG_English_pattern_playing_cards), di
   pubblico dominio (CC0), ricolorati per Scaletta.
+- Lo stile: le carte sono carte vere, tutto il resto è vetro. Lastre, bottoni e colori stanno in `web/src/app.css`,
+  il panno con i semi sfocati in `web/src/ui/sfondo.svg`. Quello che è scelto è una tessera bianca, il
+  pulsante principale è ambra.
 - `web/src/storage.ts`: salvataggio sul telefono (`localStorage`).
 
 Svelte 5, TypeScript, Vite. I dati escono dal telefono solo quando invii un link. Le partite stanno

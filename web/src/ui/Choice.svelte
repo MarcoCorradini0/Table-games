@@ -7,7 +7,7 @@
 <fieldset>
   <legend>{legend}</legend>
   {#each options as o (o.value)}
-    <label><input type="radio" {name} value={o.value} bind:group={value} /><strong>{o.title}</strong><span>{o.note}</span></label>
+    <label class="tessera"><input type="radio" {name} value={o.value} bind:group={value} /><strong>{o.title}</strong><span>{o.note}</span></label>
   {/each}
 </fieldset>
 
@@ -18,14 +18,14 @@
     position: relative;
     display: grid;
     align-content: start;
-    padding: 0.7rem 0.65rem;
-    border: 2px solid rgb(22 38 31 / 0.25);
-    border-radius: 0.75rem;
+    padding: 0.7rem 0.75rem;
+    border-radius: 1rem;
+    background: var(--lastra);
+    box-shadow: var(--filo);
     cursor: pointer;
   }
   strong { font: 650 1.35rem/1.1 var(--indice); }
-  span { color: var(--inchiostro-tenue); font-size: 1rem; line-height: 1.25; }
-  label:has(:checked) { border-color: var(--panno); background: var(--carta); }
+  span { color: var(--su-panno-tenue); font-size: 1rem; line-height: 1.25; }
   label:has(:focus-visible) { outline: 3px solid var(--ottone); outline-offset: 2px; }
   input { position: absolute; opacity: 0; }
 </style>

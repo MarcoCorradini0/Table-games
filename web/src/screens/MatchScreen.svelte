@@ -168,7 +168,7 @@
     {/each}
   </div>
 
-  <div class="foglio" bind:this={sheet}>
+  <div class="foglio vetro" bind:this={sheet}>
     {#if rows.length === 0}
       <p class="vuoto">Il foglio è pronto. A fine mano segna chi ha chiuso e i punti degli altri.</p>
     {/if}
@@ -288,7 +288,7 @@
     padding-inline: calc(var(--bordo) - 0.5rem) var(--bordo);
   }
 
-  .carte { padding-bottom: 1.3rem; }
+  .carte { margin-inline: 0.5rem; padding-bottom: 1.3rem; }
   .carte::before { content: ''; }
   .giocatore { display: grid; justify-items: center; align-content: end; gap: 0.35rem; padding-inline: 0.2rem; }
   .nome {
@@ -300,7 +300,7 @@
     font-size: clamp(1rem, calc(1.55rem - var(--giocatori) * 0.08rem), 1.4rem);
     transition: opacity 0.4s;
   }
-  .fuori .nome { opacity: 0.6; }
+  .fuori .nome { opacity: 0.72; }
   .corona { display: grid; height: 1.6rem; margin-bottom: -0.35rem; font-size: 1.45rem; }
   .primo .nome { font-weight: 700; }
   .posa { position: relative; width: 100%; max-width: 7.5rem; }
@@ -338,36 +338,30 @@
 
   /* Il foglio a quadretti da mezzo centimetro: una mano occupa tre quadretti. */
   .foglio {
-    --q: 0.95rem;
     flex: 1;
     min-height: 0;
+    margin-inline: 0.5rem;
     overflow-y: auto;
     overscroll-behavior: contain;
-    background:
-      linear-gradient(var(--quadretti) 1px, transparent 1px) 0 0 / var(--q) var(--q) local,
-      linear-gradient(90deg, var(--quadretti) 1px, transparent 1px) 0 0 / var(--q) var(--q) local,
-      var(--foglio);
-    color: var(--inchiostro);
-    box-shadow: 0 0.3rem 1rem rgb(0 20 10 / 0.35);
   }
-  .vuoto { max-width: 19rem; margin: calc(var(--q) * 3) auto; padding: 0.5rem 1rem; background: var(--foglio); text-align: center; font-size: 1.2rem; }
+  .vuoto { max-width: 19rem; margin: calc(var(--q) * 3) auto; padding: 0.5rem 1rem; text-align: center; font-size: 1.2rem; }
 
   .mano { width: 100%; height: calc(var(--q) * 3); align-items: center; }
   .mano:active { background: rgb(217 174 79 / 0.28); }
   .mano:focus-visible { outline-offset: -3px; }
-  .numero { color: var(--inchiostro-tenue); font-size: 1rem; text-align: left; }
+  .numero { color: var(--su-panno-tenue); font-size: 1rem; text-align: left; }
   .cella { display: flex; align-items: baseline; justify-content: center; gap: 0.3rem; min-width: 0; }
   .cella b { font: 650 1.5rem/1 var(--indice); }
-  .cella small { color: var(--inchiostro-tenue); font-size: 0.9rem; }
-  .pieno { color: var(--rosso); }
-  .chiude { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border: 2px solid var(--ottone-scuro); border-radius: 50%; }
+  .cella small { color: var(--su-panno-tenue); font-size: 0.9rem; }
+  .pieno { color: var(--rosso-luce); }
+  .chiude { display: grid; place-items: center; width: 1.7rem; height: 1.7rem; border: 2px solid var(--ottone); border-radius: 50%; }
 
   /* Con tanti giocatori la colonna è stretta: totale sotto ai punti. */
   .schermata:has(.giocatore:nth-child(5)) .cella { flex-direction: column; align-items: center; gap: 0; }
   .schermata:has(.giocatore:nth-child(5)) .cella b { font-size: 1.3rem; }
   .schermata:has(.giocatore:nth-child(5)) .chiude { width: 1.45rem; height: 1.45rem; }
 
-  .nota { height: calc(var(--q) * 2); padding-inline: calc(var(--bordo) + 1.1rem); color: var(--bordeaux); font-weight: 700; line-height: calc(var(--q) * 2); }
+  .nota { height: calc(var(--q) * 2); padding-inline: calc(var(--bordo) + 1.1rem); color: var(--ottone); font-weight: 700; line-height: calc(var(--q) * 2); }
 
   footer { padding: 0.75rem var(--bordo) calc(0.4rem + env(safe-area-inset-bottom)); text-align: center; }
   footer p { margin-bottom: 0.6rem; font-size: 1.2rem; }

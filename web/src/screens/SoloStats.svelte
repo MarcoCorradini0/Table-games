@@ -26,7 +26,7 @@
 {#each groups as { title, rows } (title)}
   <section>
     <h2>{title}</h2>
-    <Numbers {rows} />
+    <div class="vetro"><Numbers {rows} /></div>
   </section>
 {:else}
   <p>{game === 'poker' ? 'Qui arrivano mani vinte, tornei e la tua mano migliore, dalla prima mano giocata.' : 'Qui arrivano vittorie, serie e tempo migliore, dalla prima partita.'}</p>
@@ -36,6 +36,7 @@
 <style>
   h2 { font-size: 1.35rem; }
   p { font-size: 1.25rem; }
-  section > :global(dl) { margin: 0.35rem 0 0; }
-  section > :global(dl > div) { padding-block: 0.65rem; }
+  .vetro { margin-top: 0.6rem; padding: 0.2rem 1rem; }
+  .vetro > :global(dl) { margin: 0; }
+  .vetro > :global(dl > div) { padding-block: 0.65rem; }
 </style>

@@ -28,10 +28,10 @@
 
 <style>
   h2 { font-size: 1.6rem; }
-  p { margin-top: 0.25rem; color: var(--inchiostro-tenue); }
+  p { margin-top: 0.25rem; color: var(--su-panno-tenue); }
   ol { margin-block: 0.75rem 0.5rem; }
   li { display: flex; align-items: center; justify-content: space-between; padding: 0.28rem 0; font-weight: 700; }
-  li + li { border-top: 1px solid rgb(22 38 31 / 0.14); }
+  li + li { border-top: 1px solid var(--riga); }
   .carte { display: flex; gap: 0.2rem; }
   .carta { width: 1.75rem; }
   .carta :global(.lato) { box-shadow: 0 0 0 1px rgb(0 0 0 / 0.22); }

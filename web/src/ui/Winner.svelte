@@ -11,6 +11,7 @@
   import Pip from './Pip.svelte'
   import ShareLink from './ShareLink.svelte'
   import { confetti } from './confetti'
+  import { modal } from './modal'
   import { suitOf } from './suits'
 
   interface Props { match: Match; state: MatchState; onrematch: () => void; onhome: () => void; onclose: () => void }
@@ -32,7 +33,7 @@
 
 <dialog
   aria-label="Fine partita"
-  {@attach (d) => d.showModal()}
+  {@attach modal}
   transition:fade={{ duration: 200 }}
   oncancel={(e) => { e.preventDefault(); onclose() }}
   {onclose}
@@ -61,7 +62,7 @@
       con {end.totals[winner]} {end.totals[winner] === 1 ? 'punto' : 'punti'}
     </p>
 
-    <ol>
+    <ol class="vetro">
       {#each ranking as id, i (id)}
         <li>
           <span class="arrivo">{i + 1}</span>
@@ -92,7 +93,10 @@
     margin: 0;
     padding: 0;
     border: 0;
-    background: radial-gradient(90% 60% at 50% 30%, #23765a, var(--panno) 60%, var(--panno-ombra));
+    outline: none;
+    background: radial-gradient(90% 55% at 50% 26%, rgb(63 178 136 / 0.45), transparent), rgb(5 36 25 / 0.74);
+    -webkit-backdrop-filter: blur(26px) saturate(1.6);
+    backdrop-filter: blur(26px) saturate(1.6);
     color: var(--su-panno);
     text-align: center;
   }
@@ -130,9 +134,9 @@
   h1 { font-size: clamp(2.5rem, 13vw, 4rem); letter-spacing: -0.02em; overflow-wrap: anywhere; }
   p { margin-top: 0.25rem; color: var(--su-panno-tenue); font-size: 1.25rem; }
 
-  ol { margin: 1.25rem 0 auto; text-align: left; font-size: 1.2rem; }
+  ol { margin: 1.25rem 0 auto; padding: 0.3rem 1rem; text-align: left; font-size: 1.2rem; }
   li { display: flex; align-items: baseline; gap: 0.75rem; padding: 0.4rem 0; }
-  li + li { border-top: 1px solid rgb(246 240 220 / 0.18); }
+  li + li { border-top: 1px solid var(--riga); }
   .arrivo { width: 1.2rem; font: 650 1.2rem var(--indice); color: var(--ottone); }
   .nome { flex: 1; font-weight: 500; }
   .rientri { color: var(--su-panno-tenue); font-size: 1rem; }

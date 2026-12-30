@@ -73,7 +73,7 @@
       <ol>
         {#each players as player, i (player.id)}
           <li animate:flip={{ duration: prefersReducedMotion.current ? 0 : 220 }}>
-            <span class="seme"><Pip suit={suitOf(i)} /></span>
+            <span class="cartina"><Pip suit={suitOf(i)} /></span>
             <span class="nome">{player.name}</span>
             <button aria-label="Sposta su {player.name}" disabled={i === 0} onclick={() => moveUp(i)}>
               <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M6 11l6-6 6 6" /></svg>
@@ -91,6 +91,7 @@
     {:else}
       <form onsubmit={(e) => { e.preventDefault(); seat(typedName) }}>
         <input
+          class="campo"
           bind:value={typedName}
           aria-label="Nome del giocatore"
           placeholder="Nome"
@@ -99,7 +100,7 @@
           autocapitalize="words"
           enterkeyhint="done"
         />
-        <button disabled={!typedName.trim() || nameTaken}>Aggiungi</button>
+        <button class="scelta" disabled={!typedName.trim() || nameTaken}>Aggiungi</button>
       </form>
       {#if nameTaken}<p class="aiuto" role="status">{typedName.trim()} è già al tavolo.</p>{/if}
       {#if known.length}
@@ -133,7 +134,7 @@
       {/each}
       <button class="scelta" aria-pressed={limit === 0} onclick={() => (limit = 0)}>Altro</button>
       {#if limit === 0}
-        <input class="numero" bind:value={customLimit} inputmode="numeric" maxlength="4" aria-label="Punti per uscire" placeholder="Punti" />
+        <input class="campo numero" bind:value={customLimit} inputmode="numeric" maxlength="4" aria-label="Punti per uscire" placeholder="Punti" />
       {/if}
     </div>
   </section>
@@ -157,51 +158,32 @@
   header { padding: calc(0.75rem + env(safe-area-inset-top)) var(--bordo) 0; }
   h1 { margin-top: 0.75rem; font-size: 2.25rem; letter-spacing: -0.01em; }
   h2 { font-size: 1.35rem; }
-  main { flex: 1; display: grid; align-content: start; gap: 2rem; padding: 1.5rem var(--bordo); }
+  main { flex: 1; display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: 2rem; padding: 1.5rem var(--bordo); }
   .aiuto { color: var(--su-panno-tenue); }
 
   ol { display: grid; gap: 0.4rem; margin-top: 0.6rem; }
   li {
     display: flex;
     align-items: center;
-    height: 3.25rem;
-    padding-left: 0.9rem;
-    border-radius: 0.5rem;
-    background: var(--carta);
-    color: var(--inchiostro);
+    height: 3.4rem;
+    padding-left: 0.6rem;
+    border-radius: 1.1rem;
+    background: var(--lastra);
+    box-shadow: var(--filo), 0 0.3rem 0.9rem rgb(0 18 10 / 0.25);
   }
-  .seme { font-size: 1.3rem; }
   .nome { flex: 1; min-width: 0; margin-left: 0.75rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 1.25rem; font-weight: 500; }
   li button { display: grid; place-items: center; width: 3rem; height: 100%; }
   li button:disabled { opacity: 0.25; }
   li svg { width: 1.4rem; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
 
   form { display: flex; gap: 0.5rem; margin-top: 0.75rem; }
-  input {
-    min-width: 0;
-    height: 3.25rem;
-    padding: 0 0.9rem;
-    border: 2px solid rgb(246 240 220 / 0.45);
-    border-radius: 0.5rem;
-    background: rgb(4 30 19 / 0.35);
-    font-size: 1.25rem;
-  }
-  input::placeholder { color: var(--su-panno-tenue); opacity: 1; }
+  input { font-size: 1.25rem; }
   form input { flex: 1; }
-  form button { padding: 0 1.1rem; border-radius: 0.5rem; background: var(--su-panno); color: var(--inchiostro); font-weight: 700; }
   form button:disabled { opacity: 0.45; }
-  .numero { width: 6rem; height: 2.9rem; }
+  .numero { width: 6rem; min-height: 2.9rem; }
 
   .scelte { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem; }
-  .scelta {
-    min-width: 3.25rem;
-    min-height: 2.9rem;
-    padding: 0 1rem;
-    border: 2px solid rgb(246 240 220 / 0.45);
-    border-radius: 0.5rem;
-    font-weight: 500;
-  }
-  .scelta[aria-pressed='true'] { border-color: var(--carta); background: var(--carta); color: var(--inchiostro); font-weight: 700; }
+  .scelta { min-width: 3.25rem; }
 
   footer {
     position: sticky;

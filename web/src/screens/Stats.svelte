@@ -19,9 +19,9 @@
 <header>
   <Back />
   <h1>Statistiche</h1>
-  <nav aria-label="Gioco">
+  <nav class="vetro" aria-label="Gioco">
     {#each GAMES as [key, title, path] (key)}
-      <button aria-current={game === key ? 'page' : undefined} onclick={() => go(path, true)}>{title}</button>
+      <button class="scelta" aria-current={game === key ? 'page' : undefined} onclick={() => go(path, true)}>{title}</button>
     {/each}
   </nav>
   {#if game === 'scala40' && stats.matches}
@@ -39,7 +39,7 @@
     <section>
       <h2>Vittorie</h2>
       <!-- Ogni carta è una vittoria: la fila più lunga occupa tutta la larghezza, le altre in proporzione. -->
-      <ol class="vittorie" style:--massimo={most}>
+      <ol class="vittorie vetro" style:--massimo={most}>
         {#each stats.players as p, row (p.key)}
           <li>
             <button onclick={() => open(p.key)} aria-label="{p.name}: {plural(p.wins, 'vittoria', 'vittorie')} su {plural(p.matches, 'partita', 'partite')}. Apri i suoi numeri">
@@ -54,7 +54,7 @@
       </ol>
     </section>
 
-    <section class="foglio">
+    <section class="foglio vetro">
       <table>
         <thead>
           <tr><th scope="col">Giocatore</th><th scope="col">Partite</th><th scope="col">Vinte</th><th scope="col">Chiuse</th><th scope="col">Media</th></tr>
@@ -76,7 +76,7 @@
 
     <section>
       <h2>Primati</h2>
-      <dl>
+      <dl class="vetro">
         {#if stats.bestStreak}
           <div><dt>Più vittorie di fila</dt><dd>{stats.bestStreak.name}, {stats.bestStreak.wins}</dd></div>
         {/if}
@@ -94,19 +94,19 @@
 <style>
   header { padding: calc(0.75rem + env(safe-area-inset-top)) var(--bordo) 0; }
   h1 { margin-top: 0.75rem; font-size: 2.25rem; letter-spacing: -0.01em; }
-  nav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.25rem; margin-top: 0.75rem; padding: 0.25rem; border-radius: 0.9rem; background: rgb(4 30 19 / 0.45); }
-  nav button { min-height: 2.6rem; border-radius: 0.7rem; font-weight: 500; }
-  nav button[aria-current] { background: var(--carta); color: var(--inchiostro); font-weight: 700; }
+  nav { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0.25rem; margin-top: 0.75rem; padding: 0.3rem; }
+  nav .scelta { padding: 0; border-radius: 1.1rem; }
+  nav .scelta:not([aria-current]) { background: none; box-shadow: none; }
   header p { margin-top: 0.75rem; color: var(--su-panno-tenue); }
   h2 { font-size: 1.35rem; }
-  main { flex: 1; display: grid; align-content: start; gap: 2rem; padding: 1.5rem 0 calc(2rem + env(safe-area-inset-bottom)); }
-  main > :not(.foglio) { margin-inline: var(--bordo); }
+  main { flex: 1; display: grid; align-content: start; gap: 1.6rem; padding: 1.25rem 0 calc(2rem + env(safe-area-inset-bottom)); }
+  main > * { margin-inline: var(--bordo); }
   main > .principale { width: auto; }
-  .solo { display: grid; gap: 2rem; }
+  .solo { display: grid; gap: 1.6rem; }
   .vuoto { font-size: 1.25rem; }
 
-  .vittorie { margin-top: 0.35rem; }
-  .vittorie li + li { border-top: 1px solid rgb(246 240 220 / 0.18); }
+  .vittorie { margin-top: 0.6rem; padding: 0.2rem 1rem; }
+  .vittorie li + li { border-top: 1px solid var(--riga); }
   .vittorie button { display: grid; grid-template-columns: 1fr auto; align-items: center; row-gap: 0.4rem; width: 100%; padding: 0.7rem 0; text-align: left; }
   .nome { display: flex; align-items: center; gap: 0.5rem; min-width: 0; font-size: 1.25rem; font-weight: 500; overflow-wrap: anywhere; }
   .quante { font: 650 1.7rem/1 var(--indice); }
@@ -125,36 +125,26 @@
     width: var(--carta-l);
     height: 100%;
     border-radius: 0.2rem;
-    border: 0.13rem solid var(--carta);
-    background: var(--bordeaux);
-    box-shadow: 0 0 0 1px rgb(8 48 31 / 0.75), 0 0.15rem 0.3rem rgb(0 20 10 / 0.35);
+    background: linear-gradient(125deg, rgb(255 255 255 / 0.45), transparent 45%), radial-gradient(110% 90% at 50% 100%, #d93a4c, #7d1a33);
+    box-shadow: inset 0 0 0 1.5px rgb(255 236 230 / 0.62), -1px 0 0.25rem rgb(0 18 10 / 0.5);
     animation: cala 0.4s cubic-bezier(0.2, 0.8, 0.3, 1) backwards calc(0.1s + var(--riga) * 0.06s + min(var(--k) * 0.025s, 0.5s));
   }
   @keyframes cala { from { transform: translate(3rem, -1.5rem) rotate(25deg); opacity: 0; } }
 
-  /* Il foglio a quadretti, come in partita: una riga ogni tre quadretti. */
-  .foglio {
-    --q: 0.95rem;
-    padding: calc(var(--q) * 0.5) 0 var(--q);
-    background:
-      linear-gradient(var(--quadretti) 1px, transparent 1px) 0 0 / var(--q) var(--q),
-      linear-gradient(90deg, var(--quadretti) 1px, transparent 1px) 0 0 / var(--q) var(--q),
-      var(--foglio);
-    color: var(--inchiostro);
-    box-shadow: 0 0.3rem 1rem rgb(0 20 10 / 0.35);
-  }
+  /* Come in partita: una riga ogni tre quadretti. */
+  .foglio { padding: calc(var(--q) * 0.5) 0 var(--q); }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
   th, td { height: calc(var(--q) * 3); padding: 0 0.15rem; text-align: right; font-weight: 400; }
   th:first-child { width: 32%; padding-left: var(--bordo); text-align: left; }
   th:last-child, td:last-child { padding-right: var(--bordo); }
-  thead th { height: calc(var(--q) * 2); color: var(--inchiostro-tenue); font-size: 1rem; }
+  thead th { height: calc(var(--q) * 2); color: var(--su-panno-tenue); font-size: 1rem; }
   td { font: 600 1.3rem var(--indice); }
   tbody button { display: block; width: 100%; height: calc(var(--q) * 3); overflow: hidden; text-align: left; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
-  .foglio p { margin: 0.5rem var(--bordo) 0; padding: 0.15rem 0.35rem; background: var(--foglio); color: var(--inchiostro-tenue); font-size: 1rem; }
+  .foglio p { margin: 0.5rem var(--bordo) 0; color: var(--su-panno-tenue); font-size: 1rem; }
 
-  dl { margin: 0.35rem 0 0; }
+  dl { margin: 0.6rem 0 0; padding: 0.2rem 1rem; }
   dl div { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; padding: 0.65rem 0; }
-  dl div + div { border-top: 1px solid rgb(246 240 220 / 0.18); }
+  dl div + div { border-top: 1px solid var(--riga); }
   dt { color: var(--su-panno-tenue); }
   dd { margin: 0; text-align: right; font-weight: 700; overflow-wrap: anywhere; }
   dd small { display: block; color: var(--su-panno-tenue); font-weight: 400; font-size: 1rem; }
